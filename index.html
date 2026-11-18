@@ -50,10 +50,10 @@
   <div class="modal-backdrop" id="modal-backdrop" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">投稿记录</div><h2 id="modal-title">新增投稿</h2></div><button class="icon-button" id="modal-close" aria-label="关闭">×</button></div><form id="submission-form"><input type="hidden" name="id"><div class="form-grid">
       <label class="field full" id="single-manuscript-field"><span>稿件名称 <b>*</b></span><select name="manuscriptId" required id="manuscript-select"></select><small id="manuscript-id-note" hidden></small><small>同一篇稿件可以有多条投稿记录，包括同时投稿；每条记录独立追踪。还没有稿件？先在「我的稿件」中添加。</small></label>
-      <div class="field full batch-manuscript-field" id="event-batch-manuscripts" hidden><span>本批次稿件</span><div id="batch-manuscript-options" class="batch-manuscript-options"></div><small>同一刊物或活动可以一次提交多篇稿件；列表按初稿时间从新到旧排列，未填写初稿时间的排在最后。选中的稿件会在「投稿中」归为同一批次。</small></div>
+      <div class="field full batch-manuscript-field" id="event-batch-manuscripts" hidden><span>本批次稿件</span><input id="batch-manuscript-search" class="batch-manuscript-search" type="search" placeholder="搜索稿件名称、分类或 ID…"><div id="batch-manuscript-options" class="batch-manuscript-options"></div><small id="batch-manuscript-empty" class="batch-manuscript-empty" hidden>没有匹配的稿件</small><small>同一刊物或活动可以一次提交多篇稿件；列表按初稿时间从新到旧排列，未填写初稿时间的排在最后。选中的稿件会在「投稿中」归为同一批次。</small></div>
       <label class="field full"><span>投稿刊物/活动 <b>*</b></span><select name="journalId" required id="journal-select"></select><small>可以先选择「自定义刊物」，稍后补充资料。</small></label>
       <label class="field"><span>投稿日期 <b>*</b></span><input name="submittedAt" type="date" required></label>
-      <label class="field"><span>解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
+      <label class="field"><span>解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="30"><em>天</em></div></label>
       <label class="field"><span id="target-date-label">解冻日期</span><input name="unlockedAt" type="date"><small id="target-date-help">按照投稿日和解冻周期自动计算。</small><small id="event-date-note" hidden></small></label>
       <label class="field"><span>投稿方式</span><select name="method"><option value="">选择方式</option><option>邮箱</option><option>官网</option><option>微信公众号</option><option>纸质邮寄</option><option>其他</option></select></label>
       <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、编辑回复或其他记录…"></textarea></label>
@@ -76,7 +76,7 @@
         <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
         <label class="field"><span>建议最小字数</span><input name="suggestedMinWords" type="number" min="0" placeholder="可选"></label>
         <label class="field"><span>建议最大字数</span><input name="suggestedMaxWords" type="number" min="0" placeholder="可选"></label>
-        <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
+        <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="30"><em>天</em></div></label>
         <label class="field full event-time-field" id="submission-deadline-field" hidden><span>征稿截止时间 <b>*</b></span><input name="submissionDeadline" type="datetime-local"><small>决定该活动是否还可投稿，也用于投稿倒计时。</small></label>
         <label class="field full event-time-field" id="event-time-field" hidden><span>活动结束/公布时间</span><input name="eventDateTime" type="datetime-local"><small>记录活动日程或结果公布时间。</small></label>
         <label class="field"><span>投稿方式</span><input name="method" placeholder="邮箱、官网、微信公众号等"></label>

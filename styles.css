@@ -45,3 +45,6 @@
 .activity-submission-status-row{display:flex;align-items:flex-start;justify-content:space-between;gap:15px;padding:13px 0;border-bottom:1px solid #f0ede6}.activity-submission-status-copy{display:grid;gap:5px;min-width:0}.activity-submission-status-copy strong{font:500 14px var(--serif);color:#343731}.activity-submission-status-copy small{color:#929087;font-size:10px;line-height:1.5}
 @media(max-width:520px){.activity-submission-status-row{flex-direction:column}}
 .activity-submission-total{text-align:right}
+.batch-manuscript-search{width:100%;height:34px;padding:0 10px;border:1px solid #e6e1d7;border-radius:4px;background:#fffefa;color:#45463f;font:11px var(--sans)}.batch-manuscript-search:focus{outline:0;border-color:#b89478;box-shadow:0 0 0 2px #b894781c}
+.batch-manuscript-option[hidden]{display:none}
+.batch-manuscript-empty{padding:9px 3px;color:#99958b;text-align:center}
