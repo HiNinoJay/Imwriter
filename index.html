@@ -35,6 +35,7 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="lock-icon">⌑</span><div><b>保存到你选择的位置</b><small>每次修改即时写入数据文件</small></div></div>
+        <button class="text-button" id="change-folder">重新选择存储文件夹</button>
         <button class="text-button" id="export-button">⇧ 导出备份</button>
         <button class="text-button" id="import-button">⇩ 导入备份</button>
         <input id="import-file" type="file" accept="application/json,.json" hidden />
@@ -43,7 +44,7 @@
     <main class="main-content">
       <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="button button-primary" id="new-submission">＋ 新增投稿</button></div></header>
       <div class="page-wrap" id="page"></div>
-      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。 <span>IAMWRITER · YOUR WRITING RECORD</span></footer>
+      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IAMWRITER · YOUR WRITING RECORD</span></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="modal-backdrop" hidden>
@@ -94,6 +95,13 @@
         <label class="field"><span>字数</span><input name="wordCount" type="number" min="0" placeholder="可选"></label>
         <label class="field full"><span>初稿时间</span><input name="completedAt" type="date"><small>初稿完成的日期，可之后补填或修改。</small></label>
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-modal-cancel">取消</button><button type="submit" class="button button-primary">保存稿件</button></div></form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="recommendation-dialog-backdrop" hidden>
+    <section class="modal recommendation-dialog" role="dialog" aria-modal="true" aria-labelledby="recommendation-dialog-title">
+      <div class="modal-head"><div><div class="eyebrow" id="recommendation-dialog-eyebrow">投稿机会</div><h2 id="recommendation-dialog-title">可投对象</h2><p id="recommendation-dialog-subtitle" class="recommendation-dialog-subtitle"></p></div><button class="icon-button" id="recommendation-dialog-close" aria-label="关闭">×</button></div>
+      <div id="recommendation-dialog-content" class="recommendation-dialog-content"></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="recommendation-dialog-done">关闭</button></div>
     </section>
   </div>
   <div class="modal-backdrop" id="profile-info-backdrop" hidden>
