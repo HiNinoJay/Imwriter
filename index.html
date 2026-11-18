@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f5f2eb" />
+  <title>iamwriter · 个人投稿档案</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#overview" aria-label="iamwriter 首页">
+        <span class="brand-mark">文</span>
+        <span><strong>iamwriter</strong><small>PERSONAL SUBMISSION ARCHIVE</small></span>
+      </a>
+      <div class="nav-label">工作台</div>
+      <nav class="main-nav" aria-label="主导航">
+        <button class="nav-item active" data-view="overview"><span>◫</span> 总览</button>
+        <button class="nav-item" data-view="pending"><span>◷</span> 投稿中 <i id="pending-count">0</i></button>
+        <button class="nav-item" data-view="unlocked"><span>↻</span> 已解冻 <i id="unlocked-count">0</i></button>
+        <button class="nav-item" data-view="accepted"><span>✓</span> 已录用 <i id="accepted-count">0</i></button>
+      </nav>
+      <div class="nav-label secondary-label">资料与复盘</div>
+      <nav class="main-nav" aria-label="资料与复盘">
+        <button class="nav-item" data-view="manuscripts"><span>▤</span> 我的稿件</button>
+        <button class="nav-item" data-view="journals"><span>▧</span> 刊物资料</button>
+        <button class="nav-item" data-view="statistics"><span>▥</span> 数据统计</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-note"><span class="lock-icon">⌑</span><div><b>保存到你选择的位置</b><small>每次修改即时写入数据文件</small></div></div>
+        <button class="text-button" id="export-button">⇧ 导出备份</button>
+        <button class="text-button" id="import-button">⇩ 导入备份</button>
+        <input id="import-file" type="file" accept="application/json,.json" hidden />
+      </div>
+    </aside>
+    <main class="main-content">
+      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="button button-primary" id="new-submission">＋ 新增投稿</button></div></header>
+      <div class="page-wrap" id="page"></div>
+      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。 <span>IAMWRITER · YOUR WRITING RECORD</span></footer>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">投稿记录</div><h2 id="modal-title">新增投稿</h2></div><button class="icon-button" id="modal-close" aria-label="关闭">×</button></div><form id="submission-form"><input type="hidden" name="id"><div class="form-grid">
+      <label class="field full"><span>稿件名称 <b>*</b></span><select name="manuscriptId" required id="manuscript-select"></select><small>同一篇稿件可以有多条投稿记录，包括同时投稿；每条记录独立追踪。还没有稿件？先在「我的稿件」中添加。</small></label>
+      <label class="field full"><span>投稿刊物 <b>*</b></span><select name="journalId" required id="journal-select"></select><small>可以先选择「自定义刊物」，稍后补充刊物资料。</small></label>
+      <label class="field"><span>投稿日期 <b>*</b></span><input name="submittedAt" type="date" required></label>
+      <label class="field"><span>解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
+      <label class="field"><span>解冻日期</span><input name="unlockedAt" type="date"></label>
+      <label class="field"><span>投稿方式</span><select name="method"><option value="">选择方式</option><option>邮箱</option><option>官网</option><option>微信公众号</option><option>纸质邮寄</option><option>其他</option></select></label>
+      <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、编辑回复或其他记录…"></textarea></label>
+    </div><div class="form-error" id="form-error" hidden></div><div class="modal-actions"><button type="button" class="button button-quiet" id="modal-cancel">取消</button><button type="submit" class="button button-primary">保存投稿</button></div></form></section>
+  </div>
+  <div class="modal-backdrop" id="journal-modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="journal-modal-title">
+      <div class="modal-head"><div><div class="eyebrow">JOURNAL PROFILE</div><h2 id="journal-modal-title">新增刊物</h2></div><button class="icon-button" id="journal-modal-close" aria-label="关闭">×</button></div>
+      <form id="journal-form"><input type="hidden" name="id"><div class="form-grid">
+        <label class="field full"><span>刊物名称 <b>*</b></span><input name="name" required maxlength="100" placeholder="例如：收获"></label>
+        <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option></select></label>
+        <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
+        <label class="field"><span>投稿方式</span><input name="method" placeholder="邮箱、官网、微信公众号等"></label>
+        <label class="field"><span>投稿邮箱</span><input name="email" type="email" placeholder="可选"></label>
+        <label class="field full"><span>投稿相关链接</span><input name="url" type="url" placeholder="https://…"><small>投稿入口、投稿须知或刊物官网链接。</small></label>
+        <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、注意事项…"></textarea></label>
+      </div><div class="modal-actions"><button type="button" class="button button-quiet" id="journal-modal-cancel">取消</button><button type="submit" class="button button-primary">保存刊物</button></div></form>
+    </section>
+  </div>
+  <div class="storage-gate" id="storage-gate" hidden>
+    <section class="storage-card">
+      <div class="brand-mark storage-mark">文</div>
+      <div class="eyebrow">LOCAL DATA FILE</div>
+      <h1>选择数据存放位置</h1>
+      <p>iamwriter 会在你选择的文件夹中创建 <code>iamwriter-data.json</code>。每次打开网页都会先读取它，每次新增、修改或更新投稿状态后都会写回这个文件。</p>
+      <p class="storage-privacy">投稿数据保存在你的设备上，不会上传。首次需要选择文件夹并授权；之后如果浏览器要求重新授权，重新连接该文件夹即可。</p>
+      <button class="button button-primary" id="choose-folder">选择文件夹并继续</button>
+      <div class="storage-error" id="storage-error" hidden></div>
+      <small>请使用支持本地文件夹访问的浏览器，并通过 localhost 或 HTTPS 打开。</small>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
