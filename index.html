@@ -113,12 +113,13 @@
   </div>
   <div class="storage-gate" id="storage-gate" hidden>
     <section class="storage-card">
-      <div class="brand-mark storage-mark">文</div>
+      <div class="brand-mark storage-mark">稿</div>
       <div class="eyebrow">LOCAL DATA FILE</div>
       <h1>选择数据存放位置</h1>
       <p>iamwriter 会在你选择的文件夹中创建 <code>iamwriter-data.json</code>。每次打开网页都会先读取它，每次新增、修改或更新投稿状态后都会写回这个文件。</p>
       <p class="storage-privacy">投稿数据保存在你的设备上，不会上传。首次需要选择文件夹并授权；之后如果浏览器要求重新授权，重新连接该文件夹即可。</p>
       <button class="button button-primary" id="choose-folder">选择文件夹并继续</button>
+      <button class="button button-quiet" id="choose-another-folder" hidden>选择其他文件夹</button>
       <div class="storage-error" id="storage-error" hidden></div>
       <small>请使用支持本地文件夹访问的浏览器，并通过 localhost 或 HTTPS 打开。</small>
     </section>
