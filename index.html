@@ -29,6 +29,7 @@
       <nav class="main-nav" aria-label="资料与复盘">
         <button class="nav-item" data-view="manuscripts"><span>▤</span> 我的稿件</button>
         <button class="nav-item" data-view="journals"><span>▧</span> 刊物资料</button>
+        <button class="nav-item" data-view="events"><span>◷</span> 活动资料</button>
         <button class="nav-item" data-view="statistics"><span>▥</span> 数据统计</button>
       </nav>
       <div class="sidebar-bottom">
@@ -46,27 +47,48 @@
   </div>
   <div class="modal-backdrop" id="modal-backdrop" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title"><div class="modal-head"><div><div class="eyebrow" id="modal-eyebrow">投稿记录</div><h2 id="modal-title">新增投稿</h2></div><button class="icon-button" id="modal-close" aria-label="关闭">×</button></div><form id="submission-form"><input type="hidden" name="id"><div class="form-grid">
-      <label class="field full"><span>稿件名称 <b>*</b></span><select name="manuscriptId" required id="manuscript-select"></select><small>同一篇稿件可以有多条投稿记录，包括同时投稿；每条记录独立追踪。还没有稿件？先在「我的稿件」中添加。</small></label>
-      <label class="field full"><span>投稿刊物 <b>*</b></span><select name="journalId" required id="journal-select"></select><small>可以先选择「自定义刊物」，稍后补充刊物资料。</small></label>
+      <label class="field full"><span>稿件名称 <b>*</b></span><select name="manuscriptId" required id="manuscript-select"></select><small id="manuscript-id-note" hidden></small><small>同一篇稿件可以有多条投稿记录，包括同时投稿；每条记录独立追踪。还没有稿件？先在「我的稿件」中添加。</small></label>
+      <label class="field full"><span>投稿刊物/活动 <b>*</b></span><select name="journalId" required id="journal-select"></select><small>可以先选择「自定义刊物」，稍后补充资料。</small></label>
       <label class="field"><span>投稿日期 <b>*</b></span><input name="submittedAt" type="date" required></label>
       <label class="field"><span>解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
-      <label class="field"><span>解冻日期</span><input name="unlockedAt" type="date"></label>
+      <label class="field"><span id="target-date-label">解冻日期</span><input name="unlockedAt" type="date"><small id="target-date-help">按照投稿日和解冻周期自动计算。</small><small id="event-date-note" hidden></small></label>
       <label class="field"><span>投稿方式</span><select name="method"><option value="">选择方式</option><option>邮箱</option><option>官网</option><option>微信公众号</option><option>纸质邮寄</option><option>其他</option></select></label>
       <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、编辑回复或其他记录…"></textarea></label>
     </div><div class="form-error" id="form-error" hidden></div><div class="modal-actions"><button type="button" class="button button-quiet" id="modal-cancel">取消</button><button type="submit" class="button button-primary">保存投稿</button></div></form></section>
   </div>
   <div class="modal-backdrop" id="journal-modal-backdrop" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="journal-modal-title">
-      <div class="modal-head"><div><div class="eyebrow">JOURNAL PROFILE</div><h2 id="journal-modal-title">新增刊物</h2></div><button class="icon-button" id="journal-modal-close" aria-label="关闭">×</button></div>
+      <div class="modal-head"><div><div class="eyebrow">JOURNAL / EVENT PROFILE</div><h2 id="journal-modal-title">新增刊物/活动</h2></div><button class="icon-button" id="journal-modal-close" aria-label="关闭">×</button></div>
       <form id="journal-form"><input type="hidden" name="id"><div class="form-grid">
-        <label class="field full"><span>刊物名称 <b>*</b></span><input name="name" required maxlength="100" placeholder="例如：收获"></label>
-        <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option></select></label>
+        <label class="field"><span>资料类型 <b>*</b></span><select name="type" required><option value="publication">刊物</option><option value="event">活动</option></select></label>
+        <label class="field"><span>名称 <b>*</b></span><input name="name" required maxlength="100" placeholder="刊物或活动名称"></label>
+        <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
         <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
+        <label class="field full event-time-field" id="submission-deadline-field" hidden><span>征稿截止时间 <b>*</b></span><input name="submissionDeadline" type="datetime-local"><small>决定该活动是否还可投稿，也用于投稿倒计时。</small></label>
+        <label class="field full event-time-field" id="event-time-field" hidden><span>活动结束/公布时间</span><input name="eventDateTime" type="datetime-local"><small>记录活动日程或结果公布时间。</small></label>
         <label class="field"><span>投稿方式</span><input name="method" placeholder="邮箱、官网、微信公众号等"></label>
         <label class="field"><span>投稿邮箱</span><input name="email" type="email" placeholder="可选"></label>
         <label class="field full"><span>投稿相关链接</span><input name="url" type="url" placeholder="https://…"><small>投稿入口、投稿须知或刊物官网链接。</small></label>
         <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、注意事项…"></textarea></label>
-      </div><div class="modal-actions"><button type="button" class="button button-quiet" id="journal-modal-cancel">取消</button><button type="submit" class="button button-primary">保存刊物</button></div></form>
+      </div><div class="modal-actions"><button type="button" class="button button-quiet" id="journal-modal-cancel">取消</button><button type="submit" class="button button-primary">保存资料</button></div></form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="manuscript-modal-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="manuscript-modal-title">
+      <div class="modal-head"><div><div class="eyebrow">MANUSCRIPT PROFILE</div><h2 id="manuscript-modal-title">新增稿件</h2></div><button class="icon-button" id="manuscript-modal-close" aria-label="关闭">×</button></div>
+      <form id="manuscript-form"><input type="hidden" name="id"><div class="form-grid">
+        <label class="field full"><span>稿件名称 <b>*</b></span><input name="title" required maxlength="150" placeholder="输入稿件名称"></label>
+        <label class="field"><span>稿件分类/体裁</span><input name="genre" placeholder="短篇、中篇、诗歌等"></label>
+        <label class="field"><span>字数</span><input name="wordCount" type="number" min="0" placeholder="可选"></label>
+        <label class="field full"><span>完成时间</span><input name="completedAt" type="date"><small>稿件完成的日期，可之后补填或修改。</small></label>
+      </div><div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-modal-cancel">取消</button><button type="submit" class="button button-primary">保存稿件</button></div></form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="profile-info-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-info-title">
+      <div class="modal-head"><div><div class="eyebrow" id="profile-info-eyebrow">PROFILE DETAILS</div><h2 id="profile-info-title">资料详情</h2></div><button class="icon-button" id="profile-info-close" aria-label="关闭">×</button></div>
+      <div id="profile-info-content" class="profile-info-content"></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="profile-info-done">关闭</button></div>
     </section>
   </div>
   <div class="storage-gate" id="storage-gate" hidden>
