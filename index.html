@@ -63,6 +63,8 @@
         <label class="field"><span>资料类型 <b>*</b></span><select name="type" required><option value="publication">刊物</option><option value="event">活动</option></select></label>
         <label class="field"><span>名称 <b>*</b></span><input name="name" required maxlength="100" placeholder="刊物或活动名称"></label>
         <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
+        <label class="field"><span>建议最小字数</span><input name="suggestedMinWords" type="number" min="0" placeholder="可选"></label>
+        <label class="field"><span>建议最大字数</span><input name="suggestedMaxWords" type="number" min="0" placeholder="可选"></label>
         <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="90"><em>天</em></div></label>
         <label class="field full event-time-field" id="submission-deadline-field" hidden><span>征稿截止时间 <b>*</b></span><input name="submissionDeadline" type="datetime-local"><small>决定该活动是否还可投稿，也用于投稿倒计时。</small></label>
         <label class="field full event-time-field" id="event-time-field" hidden><span>活动结束/公布时间</span><input name="eventDateTime" type="datetime-local"><small>记录活动日程或结果公布时间。</small></label>
@@ -78,9 +80,9 @@
       <div class="modal-head"><div><div class="eyebrow">MANUSCRIPT PROFILE</div><h2 id="manuscript-modal-title">新增稿件</h2></div><button class="icon-button" id="manuscript-modal-close" aria-label="关闭">×</button></div>
       <form id="manuscript-form"><input type="hidden" name="id"><div class="form-grid">
         <label class="field full"><span>稿件名称 <b>*</b></span><input name="title" required maxlength="150" placeholder="输入稿件名称"></label>
-        <label class="field"><span>稿件分类/体裁</span><input name="genre" placeholder="短篇、中篇、诗歌等"></label>
+        <label class="field"><span>稿件分类</span><select name="genre"><option value="">请选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
         <label class="field"><span>字数</span><input name="wordCount" type="number" min="0" placeholder="可选"></label>
-        <label class="field full"><span>完成时间</span><input name="completedAt" type="date"><small>稿件完成的日期，可之后补填或修改。</small></label>
+        <label class="field full"><span>初稿时间</span><input name="completedAt" type="date"><small>初稿完成的日期，可之后补填或修改。</small></label>
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-modal-cancel">取消</button><button type="submit" class="button button-primary">保存稿件</button></div></form>
     </section>
   </div>

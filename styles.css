@@ -17,3 +17,5 @@
 .manuscript-id{margin:5px 0;color:#99958b;font:10px var(--sans);letter-spacing:.2px}
 
 #manuscript-id-note{white-space:pre-line}
+
+.record-detail-link{border:0;background:none;padding:0;color:var(--accent);font:inherit;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:#d8c4b5;text-underline-offset:3px}.record-detail-link:hover{color:var(--accent-dark)}
