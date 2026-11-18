@@ -21,16 +21,17 @@
       <nav class="main-nav" aria-label="主导航">
         <button class="nav-item active" data-view="overview"><span>◫</span> 总览</button>
         <button class="nav-item" data-view="recommendations"><span>✦</span> 投稿建议 <i id="recommendation-count">0</i></button>
-        <button class="nav-item" data-view="pending"><span>◷</span> 投稿中 <i id="pending-count">0</i></button>
+        <button class="nav-item" data-view="pending"><span>➶</span> 投稿中 <i id="pending-count">0</i></button>
         <button class="nav-item" data-view="unlocked"><span>↻</span> 已解冻 <i id="unlocked-count">0</i></button>
         <button class="nav-item" data-view="accepted"><span>✓</span> 已录用 <i id="accepted-count">0</i></button>
+        <button class="nav-item" data-view="history"><span>◎</span> 投稿历史</button>
       </nav>
       <div class="nav-label secondary-label">资料与复盘</div>
       <nav class="main-nav" aria-label="资料与复盘">
-        <button class="nav-item" data-view="manuscripts"><span>▤</span> 我的稿件</button>
-        <button class="nav-item" data-view="journals"><span>▧</span> 刊物资料</button>
-        <button class="nav-item" data-view="events"><span>◷</span> 活动资料</button>
-        <button class="nav-item" data-view="statistics"><span>▥</span> 数据统计</button>
+        <button class="nav-item" data-view="manuscripts"><span>📄</span> 我的稿件</button>
+        <button class="nav-item" data-view="journals"><span>📰</span> 刊物资料</button>
+        <button class="nav-item" data-view="events"><span>🤼</span> 活动资料</button>
+        <button class="nav-item" data-view="statistics"><span>📊</span> 数据统计</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="lock-icon">⌑</span><div><b>保存到你选择的位置</b><small>每次修改即时写入数据文件</small></div></div>
@@ -61,6 +62,7 @@
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="batch-target-title">
       <div class="modal-head"><div><div class="eyebrow">GROUP SUBMISSIONS</div><h2 id="batch-target-title">选择刊物或活动</h2></div><button class="icon-button" id="batch-target-close" aria-label="关闭">×</button></div>
       <label class="field full"><span>归批目标</span><select id="batch-target-select"></select><small>只会将所选目标下的投稿归为一批。</small></label>
+      <label class="field full"><span>加入批次</span><select id="batch-existing-select"><option value="">新建一批</option></select><small>选择已有批次可将稿件放回该批；不选择则新建批次。</small></label>
       <div class="modal-actions"><button type="button" class="button button-quiet" id="batch-target-cancel">取消</button><button type="button" class="button button-primary" id="batch-target-confirm">确认归批</button></div>
     </section>
   </div>
