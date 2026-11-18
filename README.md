@@ -4,11 +4,11 @@
 
 ## 技术栈与架构
 
-- **前端：** 原生 HTML5、CSS3、JavaScript（ES6+），无框架、无构建步骤。
+- **前端：** 原生 HTML5、CSS3、JavaScript（ES6+），无框架。网页版本无构建步骤；桌面版本使用 Electron 加载同一套页面。
 - **持久化：** 用户首次选择文件夹后，`iamwriter-data.json` 是权威数据源。每次打开时从该文件读取，每次数据变更时立即写回。IndexedDB（数据库 `manuscript-archive`）保存文件夹授权句柄及本地缓存，仓库包括 `manuscripts`、`journals`、`submissions`、`settings`。
-- **运行与部署：** 纯静态文件，可通过本地静态 HTTP 服务运行；代码可由 GitHub 托管，当前不配置网站自动部署。
+- **运行与部署：** 网页版仍是纯静态文件，可通过本地静态 HTTP 服务运行；macOS 桌面版使用 Electron，electron-builder 生成 DMG。代码可由 GitHub 托管，当前不配置网站自动部署。
 - **数据交换：** 所选目录中的 JSON 数据文件，加上手动 JSON 备份导入与导出；当前没有账号、后端 API、云端存储或设备间同步。
-- **浏览器文件访问：** 使用 File System Access API 的 `showDirectoryPicker` 和 `FileSystemFileHandle`。需要支持该 API 的 Chromium 浏览器，并通过 localhost 或 HTTPS 运行；首次选择目录时会请求读写授权，浏览器也可能在之后要求重新授权。
+- **文件访问：** 网页版使用 File System Access API 的 `showDirectoryPicker` 和 `FileSystemFileHandle`，需要支持该 API 的 Chromium 浏览器并通过 localhost 或 HTTPS 运行；桌面版通过 Electron 主进程调用 macOS 文件夹选择器和文件系统，仅向渲染页面提供受限的读写接口。两种版本都把 `iamwriter-data.json` 保存在用户选择的文件夹中。
 - **界面：** 响应式 CSS；字体使用系统回退栈，并从 Google Fonts 加载 Noto Serif SC 与 DM Sans（不可用时自动回退）。
 
 ### 目录与职责
@@ -16,6 +16,8 @@
 - `index.html`：页面结构、导航、投稿表单和应用入口。
 - `styles.css`：视觉样式与移动端布局。
 - `app.js`：IndexedDB 与所选目录文件访问、状态/解冻日期计算、页面渲染、表单操作、统计和备份。
+- `desktop/main.cjs`、`desktop/preload.cjs`：Electron 桌面窗口、安全桥接接口，以及 macOS 文件夹选择和数据文件读写。
+- `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置。
 
 ### 数据模型与业务约定
 
@@ -27,7 +29,15 @@
 
 ## 使用
 
+### 网页版
+
 在项目目录运行 `python3 -m http.server 8000`，然后用支持的浏览器打开 `http://localhost:8000`。首次打开时选择数据文件夹；网站会在里面创建 `iamwriter-data.json`。之后启动时自动读取该文件，新增或修改记录后立即写回。数据不上传到服务器。若浏览器要求重新授权，点击选择文件夹并重新连接原目录。请定期使用左下角「导出备份」另存一份 JSON；其他浏览器或设备可选择新的数据目录，再使用「导入备份」恢复。
+
+### macOS 桌面版
+
+安装 Node.js 后，在项目目录运行 `npm install`。开发时用 `npm run desktop` 启动桌面应用；生成 macOS 安装镜像则运行 `npm run dist:mac`，DMG 位于 `release/`。打开 DMG 后将 iamwriter 拖入「应用程序」文件夹即可。首次启动时通过 macOS 文件夹选择器指定数据位置，桌面版也会在该目录读写同一个 `iamwriter-data.json` 格式。网页与桌面版可指向同一个数据文件，但不要同时打开并编辑，以免两个窗口互相覆盖。
+
+目前没有配置 Apple 开发者证书，DMG 是未签名构建；macOS 首次打开可能提示无法验证开发者，需要在「系统设置 → 隐私与安全性」中允许打开。
 
 开始时，先进入「我的稿件」「刊物资料」和「活动资料」添加档案，再新增投稿。投稿状态可在投稿中标记为录用或明确退稿。每一条投稿记录独立保存；投稿支持同一刊物或活动一次选择多篇稿件并归为同一批次。
 
