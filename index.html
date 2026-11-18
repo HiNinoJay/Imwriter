@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f5f2eb" />
-  <title>iamwriter · 个人投稿档案</title>
+  <title>Imwriter · 个人投稿档案</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,9 +13,9 @@
 <body>
   <div class="app-shell">
     <aside class="sidebar">
-      <a class="brand" href="#overview" aria-label="iamwriter 首页">
+      <a class="brand" href="#overview" aria-label="Imwriter 首页">
         <span class="brand-mark">稿</span>
-        <span><strong>iamwriter</strong><small>PERSONAL SUBMISSION ARCHIVE</small></span>
+        <span><strong>Imwriter</strong><small>PERSONAL SUBMISSION ARCHIVE</small></span>
       </a>
       <div class="nav-label">工作台</div>
       <nav class="main-nav" aria-label="主导航">
@@ -44,7 +44,7 @@
     <main class="main-content">
       <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="button button-primary" id="new-submission">＋ 新增投稿</button></div></header>
       <div class="page-wrap" id="page"></div>
-      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IAMWRITER · YOUR WRITING RECORD</span></footer>
+      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER · YOUR WRITING RECORD</span></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="modal-backdrop" hidden>
@@ -116,12 +116,23 @@
       <div class="brand-mark storage-mark">稿</div>
       <div class="eyebrow">LOCAL DATA FILE</div>
       <h1>选择数据存放位置</h1>
-      <p>iamwriter 会在你选择的文件夹中创建 <code>iamwriter-data.json</code>。每次打开网页都会先读取它，每次新增、修改或更新投稿状态后都会写回这个文件。</p>
+      <p>Imwriter 会在你选择的文件夹中创建 <code>imwriter-data.json</code>；已有的 iamwriter-data.json 会自动迁移。每次打开网页都会先读取它，每次新增、修改或更新投稿状态后都会写回这个文件。</p>
       <p class="storage-privacy">投稿数据保存在你的设备上，不会上传。首次需要选择文件夹并授权；之后如果浏览器要求重新授权，重新连接该文件夹即可。</p>
       <button class="button button-primary" id="choose-folder">选择文件夹并继续</button>
       <button class="button button-quiet" id="choose-another-folder" hidden>选择其他文件夹</button>
       <div class="storage-error" id="storage-error" hidden></div>
       <small>请使用支持本地文件夹访问的浏览器，并通过 localhost 或 HTTPS 打开。</small>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="delete-confirm-backdrop" hidden>
+    <section class="modal" role="alertdialog" aria-modal="true" aria-labelledby="delete-confirm-title-heading">
+      <div class="modal-head"><div><div class="eyebrow">CONFIRM DELETION</div><h2 id="delete-confirm-title-heading">确认删除稿件</h2></div><button type="button" class="icon-button" id="delete-confirm-close" aria-label="关闭">×</button></div>
+      <form id="delete-confirm-form">
+        <p class="delete-confirm-copy">删除后无法恢复。请输入完整作品名称以确认：</p>
+        <strong class="delete-confirm-name" id="delete-confirm-name"></strong>
+        <input id="delete-confirm-input" class="delete-confirm-input" autocomplete="off" spellcheck="false" aria-label="输入作品名称确认删除">
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="delete-confirm-cancel">取消</button><button type="submit" class="button button-primary" id="delete-confirm-submit" disabled>确认删除</button></div>
+      </form>
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>

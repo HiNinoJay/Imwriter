@@ -1,22 +1,23 @@
 {
-  "name": "iamwriter",
+  "name": "imwriter",
   "version": "1.0.0",
   "description": "个人文学投稿管理",
-  "author": "iamwriter",
+  "author": "Imwriter",
   "main": "desktop/main.cjs",
   "private": true,
   "scripts": {
     "web": "python3 -m http.server 8000",
     "desktop": "electron .",
-    "dist:mac": "electron-builder --mac dmg"
+    "dist:mac": "electron-builder --mac dmg --x64 --arm64",
+    "dist:win": "electron-builder --win nsis --x64"
   },
   "devDependencies": {
     "electron": "^38.0.0",
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "appId": "com.iamwriter.app",
-    "productName": "iamwriter",
+    "appId": "com.imwriter.app",
+    "productName": "Imwriter",
     "directories": {
       "output": "release"
     },
@@ -29,14 +30,43 @@
     ],
     "mac": {
       "category": "public.app-category.productivity",
-      "target": ["dmg"]
+      "target": [
+        "dmg"
+      ],
+      "icon": "assets/Imwriter-icon.png"
     },
     "dmg": {
-      "title": "iamwriter",
+      "title": "Imwriter",
       "contents": [
-        { "x": 150, "y": 180, "type": "file" },
-        { "x": 390, "y": 180, "type": "link", "path": "/Applications" }
-      ]
+        {
+          "x": 150,
+          "y": 180,
+          "type": "file"
+        },
+        {
+          "x": 390,
+          "y": 180,
+          "type": "link",
+          "path": "/Applications"
+        }
+      ],
+      "icon": "assets/Imwriter.icns"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/Imwriter-icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true
     }
   }
 }

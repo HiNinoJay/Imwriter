@@ -5,11 +5,22 @@ const path = require('node:path');
 let dataFolder = null;
 
 async function loadDataFolder() {
+  const currentSettings = path.join(app.getPath('userData'), 'storage.json');
+  const oldSettings = path.join(app.getPath('appData'), 'iamwriter', 'storage.json');
   try {
-    const saved = JSON.parse(await fs.readFile(path.join(app.getPath('userData'), 'storage.json'), 'utf8'));
+    const saved = JSON.parse(await fs.readFile(currentSettings, 'utf8'));
     dataFolder = typeof saved.folder === 'string' ? saved.folder : null;
   } catch (error) {
-    if (error.code !== 'ENOENT') console.error('Unable to load data folder preference', error);
+    if (error.code !== 'ENOENT') {
+      console.error('Unable to load Imwriter data folder preference', error);
+      return;
+    }
+    try {
+      const saved = JSON.parse(await fs.readFile(oldSettings, 'utf8'));
+      if (typeof saved.folder === 'string') await saveDataFolder(saved.folder);
+    } catch (legacyError) {
+      if (legacyError.code !== 'ENOENT') console.error('Unable to migrate previous data folder preference', legacyError);
+    }
   }
 }
 
@@ -29,17 +40,25 @@ ipcMain.handle('storage:choose-folder', async () => {
 });
 ipcMain.handle('storage:read', async () => {
   if (!dataFolder) throw new Error('请先选择数据文件夹。');
+  const currentFile = path.join(dataFolder, 'imwriter-data.json');
   try {
-    return await fs.readFile(path.join(dataFolder, 'iamwriter-data.json'), 'utf8');
+    return await fs.readFile(currentFile, 'utf8');
   } catch (error) {
-    if (error.code === 'ENOENT') return null;
-    throw error;
+    if (error.code !== 'ENOENT') throw error;
+    try {
+      const legacyContents = await fs.readFile(path.join(dataFolder, 'iamwriter-data.json'), 'utf8');
+      await fs.writeFile(currentFile, legacyContents, 'utf8');
+      return legacyContents;
+    } catch (legacyError) {
+      if (legacyError.code === 'ENOENT') return null;
+      throw legacyError;
+    }
   }
 });
 ipcMain.handle('storage:write', async (_event, contents) => {
   if (!dataFolder) throw new Error('请先选择数据文件夹。');
   if (typeof contents !== 'string') throw new Error('写入内容格式不正确。');
-  const target = path.join(dataFolder, 'iamwriter-data.json');
+  const target = path.join(dataFolder, 'imwriter-data.json');
   const temporary = `${target}.tmp`;
   await fs.writeFile(temporary, contents, 'utf8');
   await fs.rename(temporary, target);
@@ -51,7 +70,7 @@ function createWindow() {
     height: 860,
     minWidth: 900,
     minHeight: 640,
-    title: 'iamwriter',
+    title: 'Imwriter',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

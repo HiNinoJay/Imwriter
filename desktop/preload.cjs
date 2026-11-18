@@ -1,6 +1,6 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
-contextBridge.exposeInMainWorld('iamwriterDesktop', Object.freeze({
+contextBridge.exposeInMainWorld('ImwriterDesktop', Object.freeze({
   getFolder: () => ipcRenderer.invoke('storage:get-folder'),
   chooseFolder: () => ipcRenderer.invoke('storage:choose-folder'),
   readData: () => ipcRenderer.invoke('storage:read'),

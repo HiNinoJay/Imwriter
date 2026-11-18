@@ -1,14 +1,14 @@
-# iamwriter
+# Imwriter
 
 一个本地优先的个人文学投稿管理网站。记录稿件、刊物和每一次投稿；解冻日期自动计算，到期后会自动显示为「已解冻」，不会把它当作退稿。
 
 ## 技术栈与架构
 
 - **前端：** 原生 HTML5、CSS3、JavaScript（ES6+），无框架。网页版本无构建步骤；桌面版本使用 Electron 加载同一套页面。
-- **持久化：** 用户首次选择文件夹后，`iamwriter-data.json` 是权威数据源。每次打开时从该文件读取，每次数据变更时立即写回。IndexedDB（数据库 `manuscript-archive`）保存文件夹授权句柄及本地缓存，仓库包括 `manuscripts`、`journals`、`submissions`、`settings`。
+- **持久化：** 用户首次选择文件夹后，`imwriter-data.json` 是权威数据源。每次打开时从该文件读取，每次数据变更时立即写回。IndexedDB（数据库 `manuscript-archive`）保存文件夹授权句柄及本地缓存，仓库包括 `manuscripts`、`journals`、`submissions`、`settings`。
 - **运行与部署：** 网页版仍是纯静态文件，可通过本地静态 HTTP 服务运行；macOS 桌面版使用 Electron，electron-builder 生成 DMG。代码可由 GitHub 托管，当前不配置网站自动部署。
 - **数据交换：** 所选目录中的 JSON 数据文件，加上手动 JSON 备份导入与导出；当前没有账号、后端 API、云端存储或设备间同步。
-- **文件访问：** 网页版使用 File System Access API 的 `showDirectoryPicker` 和 `FileSystemFileHandle`，需要支持该 API 的 Chromium 浏览器并通过 localhost 或 HTTPS 运行；桌面版通过 Electron 主进程调用 macOS 文件夹选择器和文件系统，仅向渲染页面提供受限的读写接口。两种版本都把 `iamwriter-data.json` 保存在用户选择的文件夹中。
+- **文件访问：** 网页版使用 File System Access API 的 `showDirectoryPicker` 和 `FileSystemFileHandle`，需要支持该 API 的 Chromium 浏览器并通过 localhost 或 HTTPS 运行；桌面版通过 Electron 主进程调用 macOS 文件夹选择器和文件系统，仅向渲染页面提供受限的读写接口。两种版本都把 `imwriter-data.json` 保存在用户选择的文件夹中。
 - **界面：** 响应式 CSS；字体使用系统回退栈，并从 Google Fonts 加载 Noto Serif SC 与 DM Sans（不可用时自动回退）。
 
 ### 目录与职责
@@ -17,13 +17,13 @@
 - `styles.css`：视觉样式与移动端布局。
 - `app.js`：IndexedDB 与所选目录文件访问、状态/解冻日期计算、页面渲染、表单操作、统计和备份。
 - `desktop/main.cjs`、`desktop/preload.cjs`：Electron 桌面窗口、安全桥接接口，以及 macOS 文件夹选择和数据文件读写。
-- `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置。
+- `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置；`assets/Imwriter-icon.png` 是「稿」字主图，打包时生成 macOS 应用图标；`assets/Imwriter.icns` 用作 DMG 卷标图标。
 
 ### 数据模型与业务约定
 
 - `manuscripts` 保存作品本身；`journals` 保存刊物或活动资料、分类、归档标记与默认解冻周期；活动在「活动资料」独立管理，并按征稿截止时间和活动结束/公布时间分为未结束与历史档案；活动分别记录征稿截止时间 `submissionDeadline` 与活动结束/公布时间 `eventDateTime`。已过征稿截止时间或活动结束时间的活动不进入投稿建议，也不能从新投稿表单中选择；`submissions` 保存每一次投稿。因此一篇稿件可以有多条投稿记录，也允许同一篇稿件同时存在多条「投稿中」记录。系统不会因同稿多投而阻止录入；每次投稿对象、日期、目标时间和结果分别追踪。
 - 投稿状态目前使用 `PENDING`、`ACCEPTED`、`REJECTED` 等值；普通刊物的 `UNLOCKED` 根据解冻日期动态推导，不需要定时任务。活动投稿记录征稿截止时间快照并按该时间倒计时；时间到后仍保持投稿中，直到手动更新结果。
-- 投稿数据保存在用户选择目录的 `iamwriter-data.json` 中；浏览器 IndexedDB 负责记住所选目录和缓存。改动数据模型时，需要考虑现有用户数据库升级与 JSON 文件/备份兼容；IndexedDB 版本由 `app.js` 中的 `DB_VERSION` 控制。
+- 投稿数据保存在用户选择目录的 `imwriter-data.json` 中；浏览器 IndexedDB 负责记住所选目录和缓存。改动数据模型时，需要考虑现有用户数据库升级与 JSON 文件/备份兼容；IndexedDB 版本由 `app.js` 中的 `DB_VERSION` 控制。
 
 后续架构优化建议先保持静态、本地优先的默认体验；如需云同步或多设备访问，再单独设计身份认证、服务器存储、数据迁移与隐私策略，不要把投稿数据放进公开代码仓库。
 
@@ -31,11 +31,11 @@
 
 ### 网页版
 
-在项目目录运行 `python3 -m http.server 8000`，然后用支持的浏览器打开 `http://localhost:8000`。首次打开时选择数据文件夹；网站会在里面创建 `iamwriter-data.json`。之后启动时自动读取该文件，新增或修改记录后立即写回。数据不上传到服务器。若浏览器要求重新授权，点击选择文件夹并重新连接原目录。请定期使用左下角「导出备份」另存一份 JSON；其他浏览器或设备可选择新的数据目录，再使用「导入备份」恢复。
+在项目目录运行 `python3 -m http.server 8000`，然后用支持的浏览器打开 `http://localhost:8000`。首次打开时选择数据文件夹；网站会在里面创建 `imwriter-data.json`。之后启动时自动读取该文件，新增或修改记录后立即写回。数据不上传到服务器。若浏览器要求重新授权，点击选择文件夹并重新连接原目录。请定期使用左下角「导出备份」另存一份 JSON；其他浏览器或设备可选择新的数据目录，再使用「导入备份」恢复。
 
 ### macOS 桌面版
 
-安装 Node.js 后，在项目目录运行 `npm install`。开发时用 `npm run desktop` 启动桌面应用；生成 macOS 安装镜像则运行 `npm run dist:mac`，DMG 位于 `release/`。打开 DMG 后将 iamwriter 拖入「应用程序」文件夹即可。首次启动时通过 macOS 文件夹选择器指定数据位置，桌面版也会在该目录读写同一个 `iamwriter-data.json` 格式。网页与桌面版可指向同一个数据文件，但不要同时打开并编辑，以免两个窗口互相覆盖。
+安装 Node.js 后，在项目目录运行 `npm install`。开发时用 `npm run desktop` 启动桌面应用；生成 macOS 安装镜像则运行 `npm run dist:mac`，Apple Silicon 和 Intel 版 DMG 位于 `release/`。打开 DMG 后将 Imwriter 拖入「应用程序」文件夹即可。Windows 安装程序可运行 `npm run dist:win`，输出 `.exe` 位于 `release/`。首次启动时通过 macOS 文件夹选择器指定数据位置，桌面版也会在该目录读写同一个 `imwriter-data.json` 格式。网页与桌面版可指向同一个数据文件，但不要同时打开并编辑，以免两个窗口互相覆盖。
 
 目前没有配置 Apple 开发者证书，DMG 是未签名构建；macOS 首次打开可能提示无法验证开发者，需要在「系统设置 → 隐私与安全性」中允许打开。
 
@@ -58,3 +58,8 @@
 ## 数据隐私
 
 项目不包含账号、服务器或数据同步服务。投稿内容和备注保存在用户选择的本地 JSON 文件中；浏览器本地保存文件夹授权句柄与缓存。
+
+
+## GitHub Releases
+
+仓库已配置 `.github/workflows/release.yml`：推送形如 `v1.0.0` 的版本标签后，GitHub Actions 会分别构建 macOS（Apple Silicon 与 Intel）DMG 和 Windows x64 安装程序，并将下载文件附加到 GitHub Release。发布步骤：先把代码（含工作流）推送到 GitHub；将 `package.json` 的版本号更新为新版本并推送；创建同名版本标签，例如 `git tag v1.0.0 && git push origin v1.0.0`。构建结束后，在仓库 GitHub 页面打开「Releases」即可看到各平台下载文件。工作流的发布作业声明了 `contents: write` 权限。当前构建未配置 Apple/Windows 代码签名，系统可能在首次启动时显示安全提示。
