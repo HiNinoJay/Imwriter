@@ -74,14 +74,15 @@
         <label class="field"><span>资料类型 <b>*</b></span><select name="type" required><option value="publication">刊物</option><option value="event">活动</option></select></label>
         <label class="field"><span>名称 <b>*</b></span><input name="name" required maxlength="100" placeholder="刊物或活动名称"></label>
         <label class="field"><span>稿件分类</span><select name="category"><option value="">选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
+        <label class="field" id="journal-section-field"><span>栏目</span><input name="section" maxlength="60" placeholder="可选，如：小说、散文、新人栏"><small>同一刊物可用不同栏目分别建资料，栏目会显示在名称里。</small></label>
         <label class="field"><span>建议最小字数</span><input name="suggestedMinWords" type="number" min="0" placeholder="可选"></label>
         <label class="field"><span>建议最大字数</span><input name="suggestedMaxWords" type="number" min="0" placeholder="可选"></label>
         <label class="field"><span>默认解冻周期</span><div class="input-suffix"><input name="freezeDays" type="number" min="0" placeholder="30"><em>天</em></div></label>
         <label class="field full event-time-field" id="submission-deadline-field" hidden><span>征稿截止时间 <b>*</b></span><input name="submissionDeadline" type="datetime-local"><small>决定该活动是否还可投稿，也用于投稿倒计时。</small></label>
         <label class="field full event-time-field" id="event-time-field" hidden><span>活动结束/公布时间</span><input name="eventDateTime" type="datetime-local"><small>记录活动日程或结果公布时间。</small></label>
-        <label class="field"><span>投稿方式</span><input name="method" placeholder="邮箱、官网、微信公众号等"></label>
+        <label class="field"><span>投稿方式</span><select name="method"><option value="">选择方式</option><option>邮箱</option><option>官网</option><option>微信公众号</option><option>纸质邮寄</option><option>其他</option></select></label>
         <label class="field"><span>投稿邮箱</span><input name="email" type="email" placeholder="可选"></label>
-        <label class="field full"><span>投稿相关链接</span><input name="url" type="url" placeholder="https://…"><small>投稿入口、投稿须知或刊物官网链接。</small></label>
+        <label class="field"><span>投稿相关链接</span><input name="url" type="url" placeholder="https://…"><small>投稿入口、投稿须知或刊物官网链接。</small></label>
         <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="投稿要求、注意事项…"></textarea></label>
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="journal-modal-cancel">取消</button><button type="submit" class="button button-primary">保存资料</button></div></form>
     </section>
