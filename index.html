@@ -127,7 +127,7 @@
       <div class="eyebrow">LOCAL DATA FILE</div>
       <h1>选择数据存放位置</h1>
       <p>Imwriter 会在你选择的文件夹中创建 <code>imwriter-data.json</code>；已有的 iamwriter-data.json 会自动迁移。每次打开网页都会先读取它，每次新增、修改或更新投稿状态后都会写回这个文件。</p>
-      <p class="storage-privacy">投稿数据保存在你的设备上，不会上传。首次需要选择文件夹并授权；之后如果浏览器要求重新授权，重新连接该文件夹即可。</p>
+      <p class="storage-privacy">投稿数据保存在你选择的文件夹中，不会上传。网页版本会记住文件夹并尝试在刷新后自动重连；桌面版本也会记住文件夹。</p>
       <button class="button button-primary" id="choose-folder">选择文件夹并继续</button>
       <button class="button button-quiet" id="choose-another-folder" hidden>选择其他文件夹</button>
       <div class="storage-error" id="storage-error" hidden></div>
