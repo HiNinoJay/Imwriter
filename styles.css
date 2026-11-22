@@ -77,3 +77,8 @@
 .journal-summary-card.is-reordering{animation:none!important;transition:transform .28s cubic-bezier(.2,.75,.25,1)!important}
 .journal-filter-title-accepted{color:#52725a!important}
 .journal-filter-title-progress{color:#9a7137!important}
+.journal-summary-card.has-accepted{border-color:#cdddcf;background:#f3f8f2}
+.journal-summary-card.has-accepted:hover{border-color:#91b198;background:#eaf3eb}
+.journal-summary-card.has-in-progress:not(.has-accepted){border-color:#ead9b9;background:#fcf7ea}
+.journal-summary-card.has-in-progress:not(.has-accepted):hover{border-color:#d6b774;background:#f8efd9}
+.journal-summary-card.has-accepted.has-in-progress{box-shadow:inset 0 3px #c69d57}
