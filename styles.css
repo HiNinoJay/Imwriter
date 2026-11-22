@@ -153,5 +153,3 @@ body.desktop-app{background:#eeebe3}
 .temporary-memo-head>strong{font-weight:400}
 
 .desktop-app.desktop-fullscreen .desktop-titlebar{padding-left:16px}
-.desktop-app .sidebar{padding-bottom:180px}
-.desktop-app .sidebar-bottom{position:fixed;left:18px;bottom:20px;width:216px;margin:0;padding:18px 7px 0;background:#eeebe3;z-index:2}
