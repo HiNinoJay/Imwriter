@@ -119,22 +119,24 @@
 #temporary-memo-text:focus{border:0;box-shadow:none}
 .temporary-memo-card>small{margin:9px 8px 0;color:var(--muted)}
 .temporary-memo-card{width:min(460px,calc(100vw - 40px));min-height:410px;padding:27px 25px 20px}
-.temporary-memo-head{font-family:'Kaiti SC','STKaiti','KaiTi',cursive;font-size:20px}
+.temporary-memo-head{font-family:var(--sans);font-size:17px;font-weight:400;color:var(--muted)}
 #temporary-memo-text{height:310px;min-height:250px;padding:2px 10px;background-image:repeating-linear-gradient(to bottom,transparent 0,transparent 30px,#dedbd3 30px,#dedbd3 31px);font-family:'Kaiti SC','STKaiti','KaiTi',cursive;font-size:18px;line-height:31px}
 @media(max-width:520px){.temporary-memo-card{min-height:370px;padding:22px 19px 16px}#temporary-memo-text{height:270px;min-height:220px}}
 
 .desktop-titlebar{display:none}
-.desktop-app .desktop-titlebar{position:fixed;inset:0 0 auto;z-index:50;height:34px;display:flex;align-items:center;padding-left:76px;background:#eeebe3;-webkit-app-region:drag}
+.desktop-app .desktop-titlebar{position:fixed;inset:0 0 auto;z-index:50;height:34px;display:flex;align-items:center;padding-left:88px;background:#eeebe3;-webkit-app-region:drag}
 .sidebar-toggle{display:none}
 .desktop-app .sidebar-toggle{width:24px;height:24px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:4px;background:transparent;color:#77766e;cursor:pointer;-webkit-app-region:no-drag}
 .desktop-app .sidebar-toggle:hover{background:var(--line);color:var(--ink)}
 .desktop-app .sidebar-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 body.desktop-app{background:#eeebe3}
 .desktop-app .app-shell{padding-top:48px;min-height:100vh;background:#eeebe3}
-.desktop-app .sidebar{height:calc(100vh - 48px);padding-top:14px;transition:width .2s ease,padding .2s ease}
+.desktop-app .sidebar{position:fixed;top:48px;left:0;bottom:0;width:252px;height:auto;padding-top:14px;transition:width .2s ease,padding .2s ease}
+.desktop-app .main-content{margin-left:252px;transition:margin-left .2s ease}
 .desktop-app .main-content{background:var(--paper)}
 .desktop-app .topbar{background:var(--paper)}
 .desktop-app .app-shell.sidebar-collapsed .sidebar{width:76px;padding-right:10px;padding-left:10px}
+.desktop-app .app-shell.sidebar-collapsed .main-content{margin-left:76px}
 .desktop-app .app-shell.sidebar-collapsed .brand{justify-content:center;margin-right:0;margin-left:0}
 .desktop-app .app-shell.sidebar-collapsed .brand>span:not(.brand-mark),.desktop-app .app-shell.sidebar-collapsed .nav-label,.desktop-app .app-shell.sidebar-collapsed .sidebar-bottom{display:none}
 .desktop-app .app-shell.sidebar-collapsed .nav-item{position:relative;justify-content:center;gap:0;padding:0;font-size:0}
@@ -148,3 +150,4 @@ body.desktop-app{background:#eeebe3}
 .desktop-app .modal form .form-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
 .desktop-app .modal form .form-error,.desktop-app .modal form .modal-actions{flex:none}
 .desktop-app .modal form .modal-actions{margin-top:12px;padding-top:12px}
+.temporary-memo-head>strong{font-weight:400}
