@@ -19,6 +19,12 @@
 - `desktop/main.cjs`、`desktop/preload.cjs`：Electron 桌面窗口、安全桥接接口，以及 macOS 文件夹选择和数据文件读写。
 - `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置；`assets/Imwriter-icon.png` 是三页叠放稿纸 + 红色田字格 + 墨色「稿」字的主图（网页左上角图标用同样的叠纸样式），打包时生成 macOS 应用图标；`assets/Imwriter.icns` 用作 DMG 卷标图标。
 
+### 升级版本
+
+- 先修改 package.json里面的版本
+- 再执行 `npm install --package-lock-only` 会去修改package-lock.json文件
+- 再去github打对应版本的tag即可生成安装包
+
 ### 数据模型与业务约定
 
 - `manuscripts` 保存作品本身；`journals` 保存刊物或活动资料、分类（字段 `category`）、可选的栏目（字段 `section`）、归档标记与默认解冻周期；刊物名称在界面中统一显示为「名称【栏目】【类型】」，栏目为空时只显示「名称【类型】」；活动在「活动资料」独立管理，并按征稿截止时间和活动结束/公布时间分为未结束与历史档案；活动分别记录征稿截止时间 `submissionDeadline` 与活动结束/公布时间 `eventDateTime`。已过征稿截止时间或活动结束时间的活动不进入投稿建议，也不能从新投稿表单中选择；`submissions` 保存每一次投稿。因此一篇稿件可以有多条投稿记录，也允许同一篇稿件同时存在多条「投稿中」记录。系统不会因同稿多投而阻止录入；每次投稿对象、日期、目标时间和结果分别追踪。
