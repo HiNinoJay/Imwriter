@@ -35,16 +35,24 @@
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="lock-icon">⌑</span><div><b>保存到你选择的位置</b><small>每次修改即时写入数据文件</small></div></div>
-        <button class="text-button" id="change-folder">重新选择存储文件夹</button>
+        <div class="sidebar-utility-row">
+          <button class="text-button" id="change-folder">重新选择存储文件夹</button>
+          <button class="text-button" id="toggle-temporary-memo" aria-expanded="false" aria-controls="temporary-memo-card">临时备忘</button>
+        </div>
         <button class="text-button" id="export-button">⇧ 导出备份</button>
         <button class="text-button" id="import-button">⇩ 导入备份</button>
         <input id="import-file" type="file" accept="application/json,.json" hidden />
       </div>
     </aside>
+    <section class="temporary-memo-card" id="temporary-memo-card" aria-label="临时备忘" hidden>
+      <div class="temporary-memo-head"><strong>临时备忘</strong><button type="button" id="close-temporary-memo" aria-label="关闭备忘">×</button></div>
+      <textarea id="temporary-memo-text" placeholder="随手记点东西…"></textarea>
+      <small><span id="temporary-memo-updated">上次编辑时间：—</span> · 自动保存在这台设备上</small>
+    </section>
     <main class="main-content">
       <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="button button-primary" id="new-submission">＋ 新增投稿</button></div></header>
       <div class="page-wrap" id="page"></div>
-      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER · YOUR WRITING RECORD</span></footer>
+      <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER</span></footer>
     </main>
   </div>
   <div class="modal-backdrop" id="modal-backdrop" hidden>
