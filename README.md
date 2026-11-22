@@ -17,7 +17,7 @@
 - `styles.css`：视觉样式与移动端布局。
 - `app.js`：IndexedDB 与所选目录文件访问、状态/解冻日期计算、页面渲染、表单操作、统计和备份。
 - `desktop/main.cjs`、`desktop/preload.cjs`：Electron 桌面窗口、安全桥接接口，以及 macOS 文件夹选择和数据文件读写。
-- `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置；`assets/Imwriter-icon.png` 是三页叠放稿纸 + 红色田字格 + 墨色「稿」字的主图（网页左上角图标用同样的叠纸样式），打包时生成 macOS 应用图标；`assets/Imwriter.icns` 用作 DMG 卷标图标。
+- `package.json`：Electron 开发依赖、网页/桌面启动命令和 DMG 打包配置；网页左上角继续使用三页稿纸与田字格图标；`assets/Imwriter-dmg.png` 和 `assets/Imwriter.icns` 分别作为 macOS 应用图标与 DMG 卷标图标，都是白底蓝色「稿」字。
 
 ### 升级版本
 

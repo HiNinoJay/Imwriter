@@ -11,7 +11,7 @@ let bounds = NSRect(x: 0, y: 0, width: size, height: size)
 NSColor.white.setFill()
 bounds.fill()
 
-let inkColor = NSColor(srgbRed: 0.173, green: 0.188, blue: 0.173, alpha: 1)
+let inkColor = NSColor(srgbRed: 0.08, green: 0.23, blue: 0.43, alpha: 1)
 let gridColor = NSColor(srgbRed: 0.886, green: 0.706, blue: 0.651, alpha: 1)
 
 // 以左上角为原点描述矩形，换算成 AppKit 的底部原点

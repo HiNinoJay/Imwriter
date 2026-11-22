@@ -34,7 +34,7 @@
       "target": [
         "dmg"
       ],
-      "icon": "assets/Imwriter-icon.png"
+      "icon": "assets/Imwriter-dmg.png"
     },
     "dmg": {
       "title": "Imwriter",
