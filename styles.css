@@ -71,3 +71,9 @@
 .accepted-recommendation-summary::after{content:'展开 ＋';flex:none;color:var(--accent);font-size:11px}
 .accepted-recommendation-tier[open]>.accepted-recommendation-summary{margin-bottom:16px}
 .accepted-recommendation-tier[open]>.accepted-recommendation-summary::after{content:'收起 −'}
+@keyframes journal-sort-wiggle{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+.journal-summary-card.sortable:not(.dragging){animation:journal-sort-wiggle .22s ease-in-out infinite alternate;transform-origin:center}
+@media(prefers-reduced-motion:reduce){.journal-summary-card.sortable:not(.dragging){animation:none}}
+.journal-summary-card.is-reordering{animation:none!important;transition:transform .28s cubic-bezier(.2,.75,.25,1)!important}
+.journal-filter-title-accepted{color:#52725a!important}
+.journal-filter-title-progress{color:#9a7137!important}
