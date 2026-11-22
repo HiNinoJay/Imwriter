@@ -49,3 +49,25 @@
 .batch-manuscript-option[hidden]{display:none}
 .batch-manuscript-empty{padding:9px 3px;color:#99958b;text-align:center}
 .delete-confirm-copy{margin:-8px 0 16px;color:#77766e;font-size:12px;line-height:1.7}.delete-confirm-name{display:block;margin:0 0 12px;padding:10px 12px;border-radius:4px;background:#f3f0e9;color:#4b3b32;font:500 14px var(--serif);overflow-wrap:anywhere}.delete-confirm-input{width:100%;height:40px;padding:0 11px;border:1px solid #e6e1d7;border-radius:4px;background:#fffefa;color:#45463f;font:12px var(--sans)}.delete-confirm-input:focus{outline:0;border-color:#b89478;box-shadow:0 0 0 2px #b894781c}.button:disabled{opacity:.45;cursor:not-allowed}
+.recommendation-dialog .recommendation-search{width:100%;margin:4px 0 12px}
+.journal-detail-actions{display:flex;align-items:center;gap:8px}
+.submission-target-search{height:38px!important;padding:0 11px!important}
+.submission-target-select{height:40px}
+.journal-combobox{position:relative;width:100%}
+.submission-target-search{height:40px!important;padding:0 12px!important}
+.journal-combobox-options{position:absolute;z-index:20;top:calc(100% + 4px);left:0;right:0;display:grid;max-height:240px;overflow:auto;padding:5px;background:var(--surface);border:1px solid #e6e1d7;border-radius:5px;box-shadow:0 8px 22px #2c302c1a}
+.journal-combobox-options[hidden]{display:none}
+.journal-combobox-option{width:100%;padding:10px 11px;border:0;border-radius:3px;background:transparent;text-align:left;color:#45463f;font:12px var(--sans);cursor:pointer}
+.journal-combobox-option:hover,.journal-combobox-option[aria-selected="true"]{background:#f3eee6;color:var(--accent-dark)}
+.journal-combobox-empty{padding:12px;color:#929087;font-size:11px}
+.submission-target-select{display:none}
+.small-add.journal-filter-accepted{border-color:#cdddcf;background:#f3f8f2;color:#52725a}
+.small-add.journal-filter-accepted.is-active{border-color:#6f9275;background:#e1eee2;color:#426749}
+.small-add.journal-filter-progress{border-color:#ead9b9;background:#fcf7ea;color:#9a7137}
+.small-add.journal-filter-progress.is-active{border-color:#c69d57;background:#f5e9ce;color:#815b27}
+.accepted-recommendation-tier{margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.accepted-recommendation-summary{margin-bottom:0;cursor:pointer;list-style:none}
+.accepted-recommendation-summary::-webkit-details-marker{display:none}
+.accepted-recommendation-summary::after{content:'展开 ＋';flex:none;color:var(--accent);font-size:11px}
+.accepted-recommendation-tier[open]>.accepted-recommendation-summary{margin-bottom:16px}
+.accepted-recommendation-tier[open]>.accepted-recommendation-summary::after{content:'收起 −'}

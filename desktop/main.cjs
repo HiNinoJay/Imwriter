@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -76,6 +76,16 @@ function createWindow() {
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: true
+    }
+  });
+  window.webContents.setWindowOpenHandler(({ url }) => {
+    if (['https:', 'http:'].includes(new URL(url).protocol)) shell.openExternal(url);
+    return { action: 'deny' };
+  });
+  window.webContents.on('will-navigate', (event, url) => {
+    if (url !== window.webContents.getURL() && ['https:', 'http:'].includes(new URL(url).protocol)) {
+      event.preventDefault();
+      shell.openExternal(url);
     }
   });
   window.loadFile(path.join(__dirname, '..', 'index.html'));
