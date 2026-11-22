@@ -153,3 +153,6 @@ body.desktop-app{background:#eeebe3}
 .temporary-memo-head>strong{font-weight:400}
 
 .desktop-app.desktop-fullscreen .desktop-titlebar{padding-left:16px}
+.submission-gap-note{margin:0;color:#98958b;font-size:10px}
+.overview-idle-note{align-self:center;margin:0 0 0 8px;color:#98958b;font-size:12px;font-weight:400}
+@media(max-width:700px){.overview-idle-note{font-size:10px;margin-left:0}}
