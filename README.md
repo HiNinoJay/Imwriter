@@ -75,3 +75,7 @@ sudo xattr -rd com.apple.quarantine /Applications/Imwriter.app
 ## GitHub Releases
 
 仓库已配置 `.github/workflows/release.yml`：推送形如 `v1.0.0` 的版本标签后，GitHub Actions 会分别构建 macOS（Apple Silicon 与 Intel）DMG 和 Windows x64 安装程序，并将下载文件附加到 GitHub Release。发布步骤：先把代码（含工作流）推送到 GitHub；将 `package.json` 的版本号更新为新版本并推送；创建同名版本标签，例如 `git tag v1.0.0 && git push origin v1.0.0`。构建结束后，在仓库 GitHub 页面打开「Releases」即可看到各平台下载文件。工作流的发布作业声明了 `contents: write` 权限。当前构建未配置 Apple/Windows 代码签名，系统可能在首次启动时显示安全提示。
+
+## 许可协议
+
+本项目采用 GNU General Public License v3.0 only（GPL-3.0-only）。你可以使用、修改和重新分发本项目，但分发原版或修改版时须遵守 GPLv3 的适用条款，包括提供对应源代码并以相同许可发布修改版本。详见 [LICENSE](LICENSE) 与 [GNU GPLv3 正文](https://www.gnu.org/licenses/gpl-3.0.html)。第三方组件及素材仍适用各自的许可条款。

@@ -26,7 +26,8 @@
       "app.js",
       "styles.css",
       "desktop/**/*",
-      "package.json"
+      "package.json",
+      "LICENSE"
     ],
     "mac": {
       "category": "public.app-category.productivity",
@@ -67,6 +68,10 @@
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true
-    }
-  }
+    },
+    "extraResources": [
+      "LICENSE"
+    ]
+  },
+  "license": "GPL-3.0-only"
 }
