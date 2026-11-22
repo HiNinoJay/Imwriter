@@ -54,8 +54,20 @@
       <textarea id="temporary-memo-text" placeholder="随手记点东西…"></textarea>
       <small><span id="temporary-memo-updated">上次编辑时间：—</span></small>
     </section>
+    <div class="modal-backdrop" id="author-settings-backdrop" hidden>
+      <section class="modal author-settings-modal" role="dialog" aria-modal="true" aria-labelledby="author-settings-title">
+        <div class="modal-head"><div><div class="eyebrow">AUTHOR &amp; MOTTO</div><h2 id="author-settings-title">称呼与格言</h2></div><button class="icon-button" id="author-settings-close" type="button" aria-label="关闭">×</button></div>
+        <form id="author-settings-form">
+          <div class="form-grid">
+            <label class="field full"><span>称呼 <b>*</b></span><input name="authorName" type="text" maxlength="20" required placeholder="作者"></label>
+            <label class="field full"><span>格言</span><textarea name="mottos" rows="8" placeholder="每行一句格言"></textarea><small>点击右上角称呼即可切换格言，每行填写一句。</small></label>
+          </div>
+          <div class="modal-actions"><button type="button" class="button button-quiet" id="author-settings-cancel">取消</button><button type="submit" class="button button-primary">保存</button></div>
+        </form>
+      </section>
+    </div>
     <main class="main-content">
-      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="top-actions"><span class="today-label" id="today-label"></span><button class="button button-primary" id="new-submission">＋ 新增投稿</button></div></header>
+      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="topbar-motto" id="topbar-motto" aria-live="polite"></div><div class="top-actions"><span class="today-label" id="today-label"></span><div class="topbar-buttons"><button class="button button-primary" id="new-submission">＋ 新增投稿</button><button class="author-mode-button" id="author-mode-button" type="button" aria-label="点击切换格言，长按修改称呼和格言" title="点击切换格言，长按修改称呼和格言">作者</button></div></div></header>
       <div class="page-wrap" id="page"></div>
       <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER</span></footer>
     </main>

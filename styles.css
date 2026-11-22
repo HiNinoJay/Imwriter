@@ -200,3 +200,11 @@ body.desktop-app{background:#eeebe3}
 @media(max-width:700px){.activity-chart{min-width:720px}}
 .activity-chart{grid-template-columns:minmax(690px,1fr) 22px}
 .activity-weekday-labels{text-align:left}
+.author-mode-button{border:1px solid #20221f;border-radius:4px;padding:10px 16px;background:#20221f;color:#fff;font:500 12px var(--sans);cursor:pointer;transition:background .15s,border-color .15s}
+.author-mode-button:hover{background:#090a09;border-color:#090a09}
+.author-settings-modal{width:min(500px,100%)}
+#author-settings-form .field textarea{min-height:180px;line-height:1.8}
+@media(max-width:700px){.author-mode-button{padding:9px 11px}}
+.topbar-motto{flex:1;min-width:0;margin:0 28px;color:#89867e;font:12px/1.6 var(--serif);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-buttons{display:flex;align-items:center;gap:8px}
+@media(max-width:700px){.topbar-motto{margin:0 10px;font-size:10px}.topbar-buttons{gap:6px}}
