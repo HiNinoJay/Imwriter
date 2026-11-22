@@ -1,0 +1,35 @@
+import AppKit
+import Foundation
+
+let output = CommandLine.arguments[1]
+let size: CGFloat = 1024
+let image = NSImage(size: NSSize(width: size, height: size))
+image.lockFocus()
+
+NSColor.black.setFill()
+NSRect(x: 0, y: 0, width: size, height: size).fill()
+
+let font = NSFont(name: "Songti SC Bold", size: 700) ?? NSFont.systemFont(ofSize: 700, weight: .bold)
+let paragraph = NSMutableParagraphStyle()
+paragraph.alignment = .center
+let text = NSAttributedString(string: "稿", attributes: [
+    .font: font,
+    .foregroundColor: NSColor.white,
+    .paragraphStyle: paragraph
+])
+let textSize = text.size()
+text.draw(in: NSRect(
+    x: 0,
+    y: (size - textSize.height) / 2,
+    width: size,
+    height: textSize.height + 2
+))
+
+image.unlockFocus()
+
+guard let tiff = image.tiffRepresentation,
+      let bitmap = NSBitmapImageRep(data: tiff),
+      let png = bitmap.representation(using: .png, properties: [:]) else {
+    fatalError("Could not render DMG icon PNG")
+}
+try png.write(to: URL(fileURLWithPath: output))
