@@ -181,10 +181,9 @@ body.desktop-app{background:#eeebe3}
 .activity-week{display:grid;grid-template-rows:14px repeat(7,10px);gap:3px;min-width:0}
 .activity-month{overflow:visible;white-space:nowrap;color:#969188;font-size:9px;line-height:14px}
 .activity-day{display:block;width:100%;height:10px;border-radius:2px;background:#efede6;outline:1px solid #e9e5dc;outline-offset:-1px}
-.activity-day.level-1,.activity-legend .level-1{background:#dce7dc;outline-color:#d3dfd2}
-.activity-day.level-2,.activity-legend .level-2{background:#b8ceb9;outline-color:#aec4ae}
-.activity-day.level-3,.activity-legend .level-3{background:#89a98c;outline-color:#7f9f82}
-.activity-day.level-4,.activity-legend .level-4{background:#5c7963;outline-color:#526e59}
+.activity-day.level-1,.activity-legend .level-1{background:#78a17d;outline-color:#6e9673}
+.activity-day.level-2,.activity-legend .level-2{background:#44734d;outline-color:#3c6845}
+.activity-day.level-3,.activity-legend .level-3{background:#1f4329;outline-color:#193921}
 .activity-legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:10px;color:#969188;font-size:9px}
 .activity-legend i{width:9px;height:9px;border-radius:2px;background:#efede6;outline:1px solid #e9e5dc;outline-offset:-1px}
 @media(max-width:700px){.submission-activity{padding:14px 12px 12px;margin-bottom:28px}.activity-calendar{min-width:680px}}
