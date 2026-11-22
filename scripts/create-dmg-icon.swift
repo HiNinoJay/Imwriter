@@ -9,17 +9,6 @@ image.lockFocus()
 NSColor.white.setFill()
 NSRect(x: 0, y: 0, width: size, height: size).fill()
 
-let grid = NSBezierPath()
-grid.lineWidth = 16
-grid.setLineDash([42, 48], count: 2, phase: 0)
-let gridInset = size * 0.08
-grid.move(to: NSPoint(x: size / 2, y: gridInset))
-grid.line(to: NSPoint(x: size / 2, y: size - gridInset))
-grid.move(to: NSPoint(x: gridInset, y: size / 2))
-grid.line(to: NSPoint(x: size - gridInset, y: size / 2))
-NSColor(srgbRed: 0.78, green: 0.49, blue: 0.41, alpha: 1).setStroke()
-grid.stroke()
-
 let font = NSFont(name: "Songti SC Bold", size: 700) ?? NSFont.systemFont(ofSize: 700, weight: .bold)
 let paragraph = NSMutableParagraphStyle()
 paragraph.alignment = .center
