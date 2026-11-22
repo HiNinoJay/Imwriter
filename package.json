@@ -1,6 +1,6 @@
 {
   "name": "imwriter",
-  "version": "1.2.2",
+  "version": "1.2.3",
   "description": "个人文学投稿管理",
   "author": "Imwriter",
   "main": "desktop/main.cjs",
