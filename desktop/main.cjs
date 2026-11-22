@@ -31,6 +31,7 @@ async function saveDataFolder(folder) {
   await fs.writeFile(settingsFile, JSON.stringify({ folder }), 'utf8');
 }
 
+ipcMain.handle('window:is-full-screen', event => Boolean(BrowserWindow.fromWebContents(event.sender)?.isFullScreen()));
 ipcMain.handle('storage:get-folder', () => dataFolder);
 ipcMain.handle('storage:choose-folder', async () => {
   const result = await dialog.showOpenDialog({ properties: ['openDirectory', 'createDirectory'] });
@@ -80,6 +81,9 @@ function createWindow() {
       sandbox: true
     }
   });
+  const sendFullScreenState = () => window.webContents.send('window:full-screen-changed', window.isFullScreen());
+  window.on('enter-full-screen', sendFullScreenState);
+  window.on('leave-full-screen', sendFullScreenState);
   window.webContents.setWindowOpenHandler(({ url }) => {
     if (['https:', 'http:'].includes(new URL(url).protocol)) shell.openExternal(url);
     return { action: 'deny' };
