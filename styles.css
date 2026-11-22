@@ -172,3 +172,4 @@ body.desktop-app{background:#eeebe3}
 .journal-mini-count{padding-left:11px;border-left:1px solid #ebe7de;color:#89867d;font-size:10px;white-space:nowrap;text-align:right}
 @media(max-width:520px){.journal-mini-list{padding:0 10px}.journal-mini{gap:8px}.journal-mini-count{padding-left:8px;font-size:9px}}
 .journal-mini-list{flex:0 0 auto}
+.stat-card:after{display:none}
