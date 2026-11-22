@@ -124,17 +124,27 @@
 @media(max-width:520px){.temporary-memo-card{min-height:370px;padding:22px 19px 16px}#temporary-memo-text{height:270px;min-height:220px}}
 
 .desktop-titlebar{display:none}
-.desktop-app .desktop-titlebar{position:fixed;inset:0 0 auto;z-index:50;height:48px;display:flex;align-items:center;padding-left:74px;background:#eeebe3;-webkit-app-region:drag}
-.desktop-app .sidebar-toggle{width:32px;height:30px;display:grid;place-items:center;padding:0;border:0;border-radius:5px;background:transparent;color:#77766e;cursor:pointer;-webkit-app-region:no-drag}
+.desktop-app .desktop-titlebar{position:fixed;inset:0 0 auto;z-index:50;height:34px;display:flex;align-items:center;padding-left:76px;background:#eeebe3;-webkit-app-region:drag}
+.sidebar-toggle{display:none}
+.desktop-app .sidebar-toggle{width:24px;height:24px;display:grid;place-items:center;flex:none;padding:0;border:0;border-radius:4px;background:transparent;color:#77766e;cursor:pointer;-webkit-app-region:no-drag}
 .desktop-app .sidebar-toggle:hover{background:var(--line);color:var(--ink)}
-.desktop-app .sidebar-toggle svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.desktop-app .sidebar-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+body.desktop-app{background:#eeebe3}
 .desktop-app .app-shell{padding-top:48px;min-height:100vh;background:#eeebe3}
-.desktop-app .sidebar{height:calc(100vh - 48px);transition:width .2s ease,padding .2s ease}
-.desktop-app .main-content{background:var(--paper);border-top-left-radius:40px}
-.desktop-app .topbar{background:var(--paper);border-top-left-radius:40px}
+.desktop-app .sidebar{height:calc(100vh - 48px);padding-top:14px;transition:width .2s ease,padding .2s ease}
+.desktop-app .main-content{background:var(--paper)}
+.desktop-app .topbar{background:var(--paper)}
 .desktop-app .app-shell.sidebar-collapsed .sidebar{width:76px;padding-right:10px;padding-left:10px}
 .desktop-app .app-shell.sidebar-collapsed .brand{justify-content:center;margin-right:0;margin-left:0}
 .desktop-app .app-shell.sidebar-collapsed .brand>span:not(.brand-mark),.desktop-app .app-shell.sidebar-collapsed .nav-label,.desktop-app .app-shell.sidebar-collapsed .sidebar-bottom{display:none}
 .desktop-app .app-shell.sidebar-collapsed .nav-item{position:relative;justify-content:center;gap:0;padding:0;font-size:0}
 .desktop-app .app-shell.sidebar-collapsed .nav-item>span{width:auto;font-size:19px}
-.desktop-app .app-shell.sidebar-collapsed .nav-item i{position:absolute;top:1px;right:2px;margin:0;font-size:9px}
+.desktop-app .app-shell.sidebar-collapsed .nav-item i{display:none}
+.desktop-app .modal-backdrop{padding:24px}
+.desktop-app .modal{max-height:min(76vh,700px)}
+.desktop-app .modal:has(>form){max-height:min(70vh,640px)}
+.desktop-app .modal:has(>form){display:flex;flex-direction:column;overflow:hidden}
+.desktop-app .modal form{display:flex;flex:1 1 auto;flex-direction:column;min-height:0;overflow:hidden}
+.desktop-app .modal form .form-grid{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:6px}
+.desktop-app .modal form .form-error,.desktop-app .modal form .modal-actions{flex:none}
+.desktop-app .modal form .modal-actions{margin-top:12px;padding-top:12px}

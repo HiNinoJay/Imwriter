@@ -72,7 +72,7 @@ function createWindow() {
     minHeight: 640,
     title: '',
     backgroundColor: '#eeebe3',
-    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden' } : {}),
+    ...(process.platform === 'darwin' ? { titleBarStyle: 'hidden', trafficLightPosition: { x: 16, y: 10 } } : {}),
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,
