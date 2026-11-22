@@ -130,8 +130,8 @@
 .desktop-app .sidebar-toggle:hover{background:var(--line);color:var(--ink)}
 .desktop-app .sidebar-toggle svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
 body.desktop-app{background:#eeebe3}
-.desktop-app .app-shell{padding-top:64px;min-height:100vh;background:#eeebe3}
-.desktop-app .sidebar{position:fixed;top:64px;left:0;width:252px;height:calc(100vh - 64px);min-height:0;padding-top:14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;transition:width .2s ease,padding .2s ease}
+.desktop-app .app-shell{padding-top:44px;min-height:100vh;background:#eeebe3}
+.desktop-app .sidebar{position:fixed;top:44px;left:0;width:252px;height:calc(100vh - 44px);min-height:0;padding-top:14px;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;transition:width .2s ease,padding .2s ease}
 .desktop-app .main-content{margin-left:252px;transition:margin-left .2s ease}
 .desktop-app .main-content{background:var(--paper)}
 .desktop-app .topbar{background:var(--paper)}
