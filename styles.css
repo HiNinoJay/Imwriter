@@ -98,3 +98,4 @@
 .statistics-year-select{min-width:132px}
 .submission-target-row .dialog-link{color:#2c302c;font-weight:600}
 .submission-target-row .dialog-link:hover{color:#2c302c;text-decoration:underline;text-underline-offset:2px}
+.submission-progress.is-rejected{background:#a85a4b}
