@@ -10,9 +10,9 @@ NSColor.white.setFill()
 NSRect(x: 0, y: 0, width: size, height: size).fill()
 
 let grid = NSBezierPath()
-grid.lineWidth = 9
-grid.setLineDash([28, 16], count: 2, phase: 0)
-let gridInset = size * 0.04
+grid.lineWidth = 16
+grid.setLineDash([42, 48], count: 2, phase: 0)
+let gridInset = size * 0.08
 grid.move(to: NSPoint(x: size / 2, y: gridInset))
 grid.line(to: NSPoint(x: size / 2, y: size - gridInset))
 grid.move(to: NSPoint(x: gridInset, y: size / 2))
