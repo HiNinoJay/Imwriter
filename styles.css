@@ -156,3 +156,19 @@ body.desktop-app{background:#eeebe3}
 .submission-gap-note{margin:0;color:#98958b;font-size:10px}
 .overview-idle-note{align-self:center;margin:0 0 0 8px;color:#98958b;font-size:12px;font-weight:400}
 @media(max-width:700px){.overview-idle-note{font-size:10px;margin-left:0}}
+.journal-mini-list{padding:0 14px;gap:0;justify-content:flex-start}
+.journal-mini{flex:none;max-height:none;min-height:60px;display:grid;grid-template-columns:8px minmax(0,1fr) auto;align-items:center;gap:11px;padding:10px 3px;border-bottom:1px solid #f0ede6;border-radius:0}
+.journal-mini:not(:last-child):hover{background:#faf8f2}
+.journal-mini:last-child{border:0}
+.journal-dot{width:7px;height:7px;background:#a7795d;box-shadow:0 0 0 3px #f3ede6}
+.journal-dot.event-dot{background:var(--green);box-shadow:0 0 0 3px var(--green-bg)}
+.journal-dot.archived-dot{background:#aaa69c;box-shadow:0 0 0 3px #f0eee9}
+.journal-mini-name{min-width:0;line-height:1.6;color:#343731}
+.journal-mini-link{font:500 13px var(--serif);vertical-align:middle}
+.journal-mini-name small{display:inline-flex;align-items:center;margin:2px 0 2px 6px;padding:2px 6px;border-radius:10px;background:#f1eee7;color:#88847b;font:9px/1.35 var(--sans);vertical-align:middle}
+.journal-mini-name small.journal-mini-active{background:var(--amber-bg);color:#966d38}
+.journal-mini-name small.journal-mini-type{background:var(--green-bg);color:#55715a}
+.journal-mini-name small.journal-mini-archived{background:#efede8;color:#929087}
+.journal-mini-count{padding-left:11px;border-left:1px solid #ebe7de;color:#89867d;font-size:10px;white-space:nowrap;text-align:right}
+@media(max-width:520px){.journal-mini-list{padding:0 10px}.journal-mini{gap:8px}.journal-mini-count{padding-left:8px;font-size:9px}}
+.journal-mini-list{flex:0 0 auto}
