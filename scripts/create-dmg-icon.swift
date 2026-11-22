@@ -6,7 +6,7 @@ let size: CGFloat = 1024
 let image = NSImage(size: NSSize(width: size, height: size))
 image.lockFocus()
 
-NSColor.black.setFill()
+NSColor.white.setFill()
 NSRect(x: 0, y: 0, width: size, height: size).fill()
 
 let font = NSFont(name: "Songti SC Bold", size: 700) ?? NSFont.systemFont(ofSize: 700, weight: .bold)
@@ -14,7 +14,7 @@ let paragraph = NSMutableParagraphStyle()
 paragraph.alignment = .center
 let text = NSAttributedString(string: "稿", attributes: [
     .font: font,
-    .foregroundColor: NSColor.white,
+    .foregroundColor: NSColor(srgbRed: 0.08, green: 0.23, blue: 0.43, alpha: 1),
     .paragraphStyle: paragraph
 ])
 let textSize = text.size()
