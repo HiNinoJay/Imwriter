@@ -82,3 +82,19 @@
 .journal-summary-card.has-in-progress:not(.has-accepted){border-color:#ead9b9;background:#fcf7ea}
 .journal-summary-card.has-in-progress:not(.has-accepted):hover{border-color:#d6b774;background:#f8efd9}
 .journal-summary-card.has-accepted.has-in-progress{box-shadow:inset 0 3px #c69d57}
+.bar-row.expired-event-row{color:#aaa69d}
+.bar-row.expired-event-row>span{color:#aaa69d}
+.bar-row.expired-event-row .bar-track{background:#efede8}
+.bar-row.expired-event-row .bar-fill{background:#c3c1bb}
+.bar-row.expired-event-row .bar-number{color:#aaa69d}
+.bar-target-link{border:0;background:transparent;padding:0;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bar-target-link:hover{text-decoration:underline;text-underline-offset:2px}
+.submission-target-list .submission-target-row{grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:18px}
+.submission-target-row>span{min-width:0}
+.submission-target-row>strong{text-align:right;white-space:nowrap}
+.target-manuscript-link{border:0;background:transparent;padding:0;color:var(--accent);font:inherit;cursor:pointer;text-decoration:underline;text-decoration-color:#d8c4b5;text-underline-offset:3px}
+.target-manuscript-link:hover{color:var(--accent-dark);text-decoration-color:currentColor}
+@media(max-width:520px){.submission-target-list .submission-target-row{grid-template-columns:1fr;gap:5px}.submission-target-row>strong{text-align:left;white-space:normal}}
+.statistics-year-select{min-width:132px}
+.submission-target-row .dialog-link{color:#2c302c;font-weight:600}
+.submission-target-row .dialog-link:hover{color:#2c302c;text-decoration:underline;text-underline-offset:2px}
