@@ -67,7 +67,7 @@
       </section>
     </div>
     <main class="main-content">
-      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="topbar-motto" id="topbar-motto" aria-live="polite"></div><div class="top-actions"><span class="today-label" id="today-label"></span><div class="topbar-buttons"><button class="button button-primary" id="new-submission">＋ 新增投稿</button><button class="author-mode-button" id="author-mode-button" type="button" aria-label="点击切换格言，长按修改称呼和格言" title="点击切换格言，长按修改称呼和格言">作者</button></div></div></header>
+      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="topbar-motto" id="topbar-motto" aria-live="polite"></div><div class="top-actions"><button type="button" class="today-label calendar-trigger" id="today-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="submission-calendar-backdrop"></button><div class="topbar-buttons"><button class="button button-primary" id="new-submission">＋ 新增投稿</button><button class="author-mode-button" id="author-mode-button" type="button" aria-label="点击切换格言，长按修改称呼和格言" title="点击切换格言，长按修改称呼和格言">作者</button></div></div></header>
       <div class="page-wrap" id="page"></div>
       <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER</span></footer>
     </main>
@@ -120,6 +120,7 @@
         <label class="field"><span>稿件分类</span><select name="genre"><option value="">请选择分类</option><option>短篇</option><option>中篇</option><option>长篇</option><option>诗歌</option><option>散文</option><option>其他</option></select></label>
         <label class="field"><span>字数</span><input name="wordCount" type="number" min="0" placeholder="可选"></label>
         <label class="field full"><span>初稿时间</span><input name="completedAt" type="date"><small>初稿完成的日期，可之后补填或修改。</small></label>
+        <label class="field full"><span>最新定稿时间</span><input name="latestFinalAt" type="date"><small>留空时使用初稿时间。之后修改会记录在时间轴中。</small></label>
         <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="记录稿件相关想法、修改计划等…"></textarea></label>
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-modal-cancel">取消</button><button type="submit" class="button button-primary">保存稿件</button></div></form>
     </section>
@@ -135,7 +136,7 @@
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="profile-info-title">
       <div class="modal-head"><div><div class="eyebrow" id="profile-info-eyebrow">PROFILE DETAILS</div><h2 id="profile-info-title">资料详情</h2></div><button class="icon-button" id="profile-info-close" aria-label="关闭">×</button></div>
       <div id="profile-info-content" class="profile-info-content"></div>
-      <div class="modal-actions"><button type="button" class="button button-quiet" id="profile-info-done">关闭</button></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="profile-timeline-button" hidden>定稿时间轴</button><button type="button" class="button button-quiet" id="profile-info-done">关闭</button></div>
     </section>
   </div>
   <div class="storage-gate" id="storage-gate" hidden>
@@ -163,6 +164,42 @@
     </section>
   </div>
   <div class="toast" id="toast" role="status"></div>
+  <div class="modal-backdrop" id="submission-calendar-backdrop" hidden>
+    <section class="modal submission-calendar-modal" role="dialog" aria-modal="true" aria-labelledby="submission-calendar-title">
+      <div class="modal-head"><div><div class="eyebrow">SUBMISSION CALENDAR</div><h2 id="submission-calendar-title">投稿日历</h2></div><button type="button" class="icon-button" id="calendar-close" aria-label="关闭日历">×</button></div>
+      <div class="submission-calendar-nav"><button type="button" class="mini-button" id="calendar-prev" aria-label="上个月">‹</button><strong id="calendar-month" aria-live="polite"></strong><button type="button" class="mini-button" id="calendar-next" aria-label="下个月">›</button></div>
+      <div class="submission-calendar-grid" id="calendar-grid"></div>
+      <div class="submission-calendar-footer"><span><i></i> 有投稿</span><button type="button" class="mini-button" id="calendar-today">回到今天</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="calendar-day-backdrop" hidden>
+    <section class="modal calendar-day-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-day-title">
+      <div class="modal-head"><div><div class="eyebrow">DAILY SUBMISSIONS</div><h2 id="calendar-day-title"></h2></div><button type="button" class="icon-button" id="calendar-day-close" aria-label="关闭投稿卡片">×</button></div>
+      <div id="calendar-day-content" class="calendar-day-content"></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="calendar-day-back">返回日历</button><button type="button" class="button button-primary" id="calendar-day-add">＋ 新增投稿</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="reset-timeline-backdrop" hidden>
+    <section class="modal reset-timeline-modal" role="dialog" aria-modal="true" aria-labelledby="reset-timeline-title">
+      <div class="modal-head"><div><div class="eyebrow">MANUSCRIPT TIMELINE</div><h2 id="reset-timeline-title">确认修改初稿时间</h2></div></div>
+      <p>修改初稿时间后，最新定稿时间也会同步为新的初稿时间。原有记录会保留，时间轴将记录此次修改。</p>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="reset-timeline-cancel">取消</button><button type="button" class="button button-primary" id="reset-timeline-confirm">确认修改</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="manuscript-timeline-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="manuscript-timeline-title">
+      <div class="modal-head"><div><div class="eyebrow">MANUSCRIPT TIMELINE</div><h2 id="manuscript-timeline-title">定稿时间轴</h2></div><button type="button" class="icon-button" id="manuscript-timeline-close" aria-label="关闭时间轴">×</button></div>
+      <div id="manuscript-timeline-content" class="profile-info-content"></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-timeline-done">关闭</button></div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="submission-warning-backdrop" hidden>
+    <section class="modal submission-warning-modal" role="dialog" aria-modal="true" aria-labelledby="submission-warning-title">
+      <div class="modal-head"><div><div class="eyebrow">SUBMISSION WARNING</div><h2 id="submission-warning-title">曾经投稿过</h2></div></div>
+      <p id="submission-warning-message"></p>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="submission-warning-cancel">取消</button><button type="button" class="button button-primary" id="submission-warning-confirm">继续投稿</button></div>
+    </section>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>
