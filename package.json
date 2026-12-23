@@ -29,6 +29,7 @@
       "package.json",
       "LICENSE",
       "assets/vendor/**/*",
+      "assets/launch-*.svg",
       "markdown-tools.js"
     ],
     "mac": {

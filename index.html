@@ -16,7 +16,113 @@
       <svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M7.5 3v14M13 7.5l-2.5 2.5 2.5 2.5"/></svg>
     </button>
   </div>
-  <div class="app-shell">
+  <div class="launch-screen" id="launch-screen" role="button" tabindex="0" aria-label="向上滑动或按回车进入总览">
+    <img class="launch-desk-sketch" src="assets/launch-desk-sketch.svg" alt="" aria-hidden="true">
+    <div class="launch-typewriter" aria-hidden="true">
+<svg viewBox="0 -165 620 635" xmlns="http://www.w3.org/2000/svg">
+<defs>
+  <linearGradient id="tw-paper" x2=".9" y2="1"><stop stop-color="#fff"/><stop offset=".65" stop-color="#fff"/><stop offset="1" stop-color="#f1f0ec"/></linearGradient>
+  <linearGradient id="tw-paper-bend" x1="0" y1="70" x2="0" y2="190" gradientUnits="userSpaceOnUse"><stop stop-color="#756f63" stop-opacity="0"/><stop offset=".55" stop-color="#756f63" stop-opacity=".035"/><stop offset=".83" stop-color="#756f63" stop-opacity=".14"/><stop offset="1" stop-color="#756f63" stop-opacity=".26"/></linearGradient>
+  <linearGradient id="tw-paper-lip" x1="0" y1="-117" x2="0" y2="-96" gradientUnits="userSpaceOnUse"><stop stop-color="#e2dfd7"/><stop offset=".55" stop-color="#f5f3ed"/><stop offset="1" stop-color="#fff"/></linearGradient>
+  <linearGradient id="tw-paper-roll" x1="0" y1="140" x2="0" y2="182" gradientUnits="userSpaceOnUse"><stop stop-color="#c9c5bb"/><stop offset=".16" stop-color="#efede6"/><stop offset=".4" stop-color="#fffefa"/><stop offset=".68" stop-color="#f2efe7"/><stop offset=".88" stop-color="#d5d0c5"/><stop offset="1" stop-color="#aaa598"/></linearGradient>
+  <linearGradient id="tw-case" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#86827a"/><stop offset=".12" stop-color="#5e5d58"/><stop offset=".36" stop-color="#3e3e3a"/><stop offset=".72" stop-color="#282a29"/><stop offset="1" stop-color="#45443e"/></linearGradient>
+  <linearGradient id="tw-side" x2=".8" y2="1"><stop stop-color="#68665e"/><stop offset=".4" stop-color="#343532"/><stop offset="1" stop-color="#191b1a"/></linearGradient>
+  <linearGradient id="tw-metal" x2="0" y2="1"><stop stop-color="#77746b"/><stop offset=".22" stop-color="#eee7d6"/><stop offset=".46" stop-color="#a29d8e"/><stop offset=".72" stop-color="#5a5951"/><stop offset="1" stop-color="#b9b19f"/></linearGradient>
+  <linearGradient id="tw-rubber" x2="0" y2="1"><stop stop-color="#565650"/><stop offset=".2" stop-color="#363833"/><stop offset=".64" stop-color="#20221f"/><stop offset="1" stop-color="#111310"/></linearGradient>
+  <linearGradient id="tw-key" x2=".4" y2="1"><stop stop-color="#fffef7"/><stop offset=".5" stop-color="#f7f3e5"/><stop offset="1" stop-color="#d8cfba"/></linearGradient>
+  <linearGradient id="tw-gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+  <pattern id="tw-pencil-hatch" width="7" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(-12)"><path d="M-2 9L5 0M1 12L8 3M5 12l5-7" fill="none" stroke="#171717" stroke-width=".8" opacity=".42"/><path d="M0 2l6 7" stroke="#262626" stroke-width=".55" opacity=".3"/></pattern>
+  <filter id="tw-pencil-grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/></filter>
+  <filter id="tw-pencil-wobble" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="2" seed="8" result="noise"/><feDisplacementMap in="SourceGraphic" in2="noise" scale="1.7" xChannelSelector="R" yChannelSelector="G"/></filter>
+  <filter id="tw-shadow" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="9"/></filter>
+  <filter id="tw-cast-shadow" x="-35%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="10"/></filter>
+  <filter id="tw-contact-shadow" x="-25%" y="-40%" width="160%" height="180%"><feGaussianBlur stdDeviation="3"/></filter>
+  <clipPath id="tw-sheet-clip"><path d="M131 233C132 157 113 6 116-78L116-119Q116-131 130-132L494-143Q508-144 508-131L507-82C499-3 498 155 491 233Z"/></clipPath>
+  <clipPath id="tw-pencil-clip"><path d="M104 143h408v36H104z M132 181q10-14 33-14h283q32 0 45 22l53 186q9 32-16 47l-30 12H130l-31-11q-23-12-15-42z"/></clipPath>
+  <clipPath id="tw-shell-texture-clip"><path d="M134 183q11-15 34-16h281q29 0 42 21l53 185q8 30-15 45l-29 12H131l-31-11q-22-11-14-39z"/></clipPath>
+</defs>
+<!-- Cast shadow and feet -->
+<path d="M133 181q11-15 35-16h281q30 0 44 22l53 186q9 32-16 47l-30 12H130l-31-11q-23-12-15-42z" transform="translate(-12 -12)" fill="#514637" opacity=".14" filter="url(#tw-cast-shadow)"/>
+<path d="M104 401q17 20 42 22h351q24-1 41-20l-8 19q-17 15-37 16H132q-23-4-32-17z" fill="#342d25" opacity=".23" filter="url(#tw-contact-shadow)"/>
+<ellipse cx="309" cy="433" rx="215" ry="8" fill="#493b2f" opacity=".17" filter="url(#tw-shadow)"/>
+<path d="M111 408l-5 20q2 9 21 9h28l7-21m299 0 6 21h27q20 0 22-10l-8-21" fill="url(#tw-rubber)" stroke="#262620" stroke-width="2"/>
+<!-- The sheet advances one line as the carriage returns. -->
+<g transform="translate(310 143) scale(.8) translate(-310 -143)">
+<g class="launch-sheet">
+<!-- The free end rises from the platen. -->
+<path d="M131 233C132 157 113 6 116-78L116-119Q116-131 130-132L494-143Q508-144 508-131L507-82C499-3 498 155 491 233Z" fill="url(#tw-paper)" stroke="#b9b5ad" stroke-width="1.1"/>
+<rect x="110" y="70" width="405" height="165" fill="url(#tw-paper-bend)" clip-path="url(#tw-sheet-clip)"/>
+<g clip-path="url(#tw-sheet-clip)" stroke="#bcb5a7" stroke-width=".75" opacity=".48">
+<path d="M151 -66H477"/>
+<path d="M151 -38H477"/>
+<path d="M151 -10H477"/>
+<path d="M151 18H477"/>
+<path d="M151 46H477"/>
+<path d="M151 74H477"/>
+<path d="M151 102H477"/>
+<path d="M151 130H477"/>
+</g>
+<text id="launch-brand" x="472" y="-73" text-anchor="end" class="launch-paper-text" font-size="23">Imwriter</text>
+<text id="launch-date" x="160" y="-45" text-anchor="start" class="launch-paper-text"></text>
+<text id="launch-author" x="160" y="-17" text-anchor="start" class="launch-paper-text"></text>
+<g id="launch-manual-text" class="launch-paper-text" font-size="20" aria-hidden="true"></g>
+</g>
+</g>
+<!-- Carriage rails, platen and return lever -->
+<path d="M82 155h452v13H82z" fill="url(#tw-metal)" stroke="#55544b" stroke-width="1.5"/>
+<path d="M103 143q-6 3-6 18t6 20h409q8-4 8-20t-8-18z" fill="url(#tw-rubber)" stroke="#24251f" stroke-width="2"/>
+<!-- The sheet curves around the front of the platen. -->
+<path d="M155 142Q305 139 468 142C473 151 471 166 465 177Q309 181 154 177C149 167 149 151 155 142Z" fill="url(#tw-paper-roll)" stroke="#b6b0a4" stroke-width=".85"/>
+<path d="M157 146Q308 143 466 146" fill="none" stroke="#fffefa" stroke-width="1" opacity=".7"/>
+<path d="M104 148q18-2 43-1m330 0q21-1 41 0" fill="none" stroke="#929187" opacity=".55" stroke-width="1"/>
+<!-- Paper bail and its rubber guides sit in front of the curved sheet. -->
+<path d="M108 154Q304 151 520 155" fill="none" stroke="#55534a" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M108 153Q304 150 520 154" fill="none" stroke="#c9c4b6" stroke-width="1.4" stroke-linecap="round"/>
+<g fill="url(#tw-rubber)" stroke="#34342c" stroke-width=".9">
+  <rect x="191" y="149" width="20" height="9" rx="3"/>
+  <rect x="413" y="149" width="20" height="9" rx="3"/>
+</g>
+<path d="M126 176h369" stroke="#10120f" stroke-width="2" opacity=".7"/>
+<g class="launch-carriage-indicator"><path d="M154 142l8-9 8 9z" fill="url(#tw-metal)" stroke="#55544b"/><rect x="157" y="141" width="10" height="8" rx="2" fill="url(#tw-metal)" stroke="#55544b"/></g>
+<g fill="url(#tw-rubber)" stroke="#24251f" stroke-width="1.8"><path d="M74 144q-5 2-5 17t5 18h19q6-3 6-18t-6-17z"/><path d="M525 144q-6 3-6 17t6 18h20q6-3 6-18t-6-17z"/></g>
+<path d="M74 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M78 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M82 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M86 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M90 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M94 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M525 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M529 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M533 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M537 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M541 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/><path d="M545 148q-2 13 0 26" fill="none" stroke="#88877b" stroke-width=".85" opacity=".7"/>
+<g class="launch-return-lever">
+<path d="M108 145L87 125q-3-4-8-2l-8 5 25 26z" fill="url(#tw-metal)" stroke="#57554b" stroke-width="1.5"/>
+<path d="M70 126l-9-5q-4-1-7 3l-4 5q-2 4 3 7l15 5 9-10z" fill="url(#tw-rubber)" stroke="#292922" stroke-width="1.5"/>
+</g>
+<path class="launch-return-hit" d="M48 119h42l24 31-18 12-48-20z" fill="transparent"/>
+<!-- Thick curved enamel shell and side wall -->
+<path d="M137 188q10-16 33-17h284q28 0 42 21l55 187q10 33-15 49l-30 13H137l-33-13q-23-12-15-40z" fill="url(#tw-side)" stroke="#292a24" stroke-width="2"/>
+<path d="M132 181q11-15 35-16h282q30 0 44 22l53 186q9 32-16 47l-30 12H130l-31-11q-23-12-15-42z" fill="url(#tw-case)" stroke="#262721" stroke-width="2.4"/>
+<path d="M137 182q12-12 34-13h276q29 1 41 20l12 42H122z" fill="url(#tw-gloss)"/>
+<path d="M139 184q12-11 33-11h271q27 0 40 18" fill="none" stroke="#b1ab98" stroke-width="2" opacity=".7"/>
+<image href="assets/launch-typewriter-graphite.svg" x="0" y="-70" width="620" height="540" clip-path="url(#tw-shell-texture-clip)" pointer-events="none"/>
+<!-- Front shell rim and inset type basket -->
+<path d="M86 380q6 31 44 37h371q29-2 43-28l-6 21q-4 14-36 23H130q-38-7-43-26z" fill="url(#tw-side)" stroke="#292922" stroke-width="1.6"/>
+<path d="M99 410q13 13 35 16h361q25-1 39-14" fill="none" stroke="#9c9788" opacity=".65" stroke-width="1.4"/>
+<path d="M181 219q26-35 129-36t130 36l-11 13q-118-25-238 0z" fill="url(#tw-rubber)" stroke="#22231c" stroke-width="2"/>
+<path d="M190 218q120-55 241 0" fill="none" stroke="url(#tw-metal)" stroke-width="3"/>
+<path d="M197.0 219.0Q229.5 223.0 262.0 231.0" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M201.7 217.2Q232.8 221.2 264.0 230.5" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M206.4 215.5Q236.2 219.5 266.0 230.0" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M211.1 213.7Q239.5 217.7 268.0 229.4" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M215.8 212.0Q242.9 216.0 270.0 228.9" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M220.4 210.3Q246.2 214.3 272.0 228.4" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M225.1 208.7Q249.6 212.7 274.0 227.9" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M229.8 207.1Q252.9 211.1 276.0 227.5" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M234.5 205.5Q256.2 209.5 278.0 227.0" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M239.2 204.0Q259.6 208.0 280.0 226.6" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M243.9 202.6Q262.9 206.6 282.0 226.1" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M248.6 201.2Q266.3 205.2 284.0 225.7" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M253.2 199.9Q269.6 203.9 286.0 225.3" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M257.9 198.7Q273.0 202.7 288.0 225.0" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M262.6 197.6Q276.3 201.6 290.0 224.7" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M267.3 196.6Q279.7 200.6 292.0 224.3" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M272.0 195.6Q283.0 199.6 294.0 224.1" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M276.7 194.8Q286.3 198.8 296.0 223.8" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M281.4 194.1Q289.7 198.1 298.0 223.6" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M286.1 193.4Q293.0 197.4 300.0 223.4" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M290.8 192.9Q296.4 196.9 302.0 223.3" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M295.4 192.5Q299.7 196.5 304.0 223.2" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M300.1 192.2Q303.1 196.2 306.0 223.1" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M304.8 192.1Q306.4 196.1 308.0 223.0" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M309.5 192.0Q309.8 196.0 310.0 223.0" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M314.2 192.1Q313.1 196.1 312.0 223.0" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M318.9 192.2Q316.4 196.2 314.0 223.1" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M323.6 192.5Q319.8 196.5 316.0 223.2" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M328.2 192.9Q323.1 196.9 318.0 223.3" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M332.9 193.4Q326.5 197.4 320.0 223.4" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M337.6 194.1Q329.8 198.1 322.0 223.6" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M342.3 194.8Q333.2 198.8 324.0 223.8" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M347.0 195.6Q336.5 199.6 326.0 224.1" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M351.7 196.6Q339.8 200.6 328.0 224.3" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M356.4 197.6Q343.2 201.6 330.0 224.7" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M361.1 198.7Q346.5 202.7 332.0 225.0" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M365.8 199.9Q349.9 203.9 334.0 225.3" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M370.4 201.2Q353.2 205.2 336.0 225.7" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M375.1 202.6Q356.6 206.6 338.0 226.1" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M379.8 204.0Q359.9 208.0 340.0 226.6" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M384.5 205.5Q363.2 209.5 342.0 227.0" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M389.2 207.1Q366.6 211.1 344.0 227.5" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M393.9 208.7Q369.9 212.7 346.0 227.9" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M398.6 210.3Q373.3 214.3 348.0 228.4" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M403.2 212.0Q376.6 216.0 350.0 228.9" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/><path d="M407.9 213.7Q380.0 217.7 352.0 229.4" fill="none" stroke="#777468" stroke-width=".95" opacity=".85"/><path d="M412.6 215.5Q383.3 219.5 354.0 230.0" fill="none" stroke="#d3cab3" stroke-width=".95" opacity=".85"/><path d="M417.3 217.2Q386.7 221.2 356.0 230.5" fill="none" stroke="#8b8676" stroke-width=".95" opacity=".85"/><path d="M422.0 219.0Q390.0 223.0 358.0 231.0" fill="none" stroke="#b3ad99" stroke-width=".95" opacity=".85"/>
+<path d="M190 221q120-43 240 0m-232 9q112-26 225 0" fill="none" stroke="#a7a08b" stroke-width="1.1"/>
+<rect x="292" y="219" width="36" height="8" rx="2" fill="url(#tw-metal)" stroke="#494638"/>
+<!-- Sloped keyboard well -->
+<path d="M130 236q9-8 27-9h311q18 0 25 12l31 139q4 16-15 24l-17 6H133l-26-8q-16-6-12-22z" fill="#272925" stroke="#777366" stroke-width="2"/>
+<path d="M130 238q9-8 28-8h309q15 0 22 12l29 132q5 18-16 23l-14 5H137l-27-8q-11-4-9-17z" fill="url(#tw-pencil-hatch)" opacity=".65"/>
+<path d="M135 238q8-8 24-8h308q15 0 23 12m-383 139q2 12 29 18h353q20-2 28-15" fill="none" stroke="#a29a85" stroke-width="1.2" opacity=".65"/>
+<g id="launch-keys"></g>
+<!-- Rivets and enamel badge -->
+<g fill="url(#tw-metal)" stroke="#39392f" stroke-width="1"><circle cx="112" cy="409" r="3.7"/><circle cx="506" cy="413" r="3.7"/></g>
+<path d="M109 409l6 0m388 4h6" stroke="#555248" stroke-width=".8"/>
+<path d="M260 416q50-3 100 0l-3 10H264z" fill="url(#tw-metal)" stroke="#514b3e" stroke-width="1"/>
+<text x="310" y="423" text-anchor="middle" fill="#49463a" font-family="Georgia,serif" font-size="7" letter-spacing="2">IMWRITER</text>
+
+<g clip-path="url(#tw-pencil-clip)" pointer-events="none" style="mix-blend-mode:multiply" opacity=".16"><rect x="65" y="140" width="495" height="300" filter="url(#tw-pencil-grain)"/></g>
+</svg>
+    </div>
+    <div class="launch-hint" aria-hidden="true"><svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="16" stroke="currentColor" stroke-width="1.2"/><path d="M11 21l7-7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+    <textarea id="launch-input" class="launch-input" aria-label="在打字机纸张上输入文字" rows="1" tabindex="-1" autocomplete="off" spellcheck="false"></textarea>
+  </div>
+  <div class="app-shell" inert>
     <aside class="sidebar">
       <a class="brand" href="#overview" aria-label="Imwriter 首页">
         <span class="brand-mark">稿</span>
