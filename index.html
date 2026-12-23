@@ -33,10 +33,12 @@
       </nav>
       <div class="nav-label secondary-label">资料与复盘</div>
       <nav class="main-nav" aria-label="资料与复盘">
+        <button class="nav-item" data-view="writing"><span>✎</span> 稿件ing</button>
         <button class="nav-item" data-view="manuscripts"><span>📄</span> 我的稿件</button>
         <button class="nav-item" data-view="journals"><span>📰</span> 刊物资料</button>
         <button class="nav-item" data-view="events"><span>🤼</span> 活动资料</button>
         <button class="nav-item" data-view="statistics"><span>📊</span> 数据统计</button>
+        <button class="nav-item" data-view="settings"><span>⚙</span> 其他配置</button>
       </nav>
       <div class="sidebar-bottom">
         <div class="privacy-note"><span class="lock-icon">⌑</span><div><b>保存到你选择的位置</b><small>每次修改即时写入数据文件</small></div></div>
@@ -67,7 +69,7 @@
       </section>
     </div>
     <main class="main-content">
-      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="topbar-motto" id="topbar-motto" aria-live="polite"></div><div class="top-actions"><button type="button" class="today-label calendar-trigger" id="today-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="submission-calendar-backdrop"></button><div class="topbar-buttons"><button class="button button-primary" id="new-submission">＋ 新增投稿</button><button class="author-mode-button" id="author-mode-button" type="button" aria-label="点击切换格言，长按修改称呼和格言" title="点击切换格言，长按修改称呼和格言">作者</button></div></div></header>
+      <header class="topbar"><div id="breadcrumb">工作台 <span>/</span> 总览</div><div class="topbar-motto" id="topbar-motto" aria-live="polite"></div><div class="top-actions"><button type="button" class="today-label calendar-trigger" id="today-label" aria-haspopup="dialog" aria-expanded="false" aria-controls="submission-calendar-backdrop"></button><div class="topbar-buttons"><button class="button button-primary" id="new-submission">新增投稿</button><button type="button" class="button today-writing-button" id="today-writing-open" aria-haspopup="dialog">今日写作</button><button class="author-mode-button" id="author-mode-button" type="button" aria-label="点击切换格言，长按修改称呼和格言" title="点击切换格言，长按修改称呼和格言">作者</button></div></div></header>
       <div class="page-wrap" id="page"></div>
       <footer class="footer-note">投稿也是创作的一部分，最重要的最后一部分。要让真实的人接触你的作品。 <span>IMWRITER</span></footer>
     </main>
@@ -112,6 +114,24 @@
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="journal-modal-cancel">取消</button><button type="submit" class="button button-primary">保存资料</button></div></form>
     </section>
   </div>
+  <div class="modal-backdrop" id="today-writing-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="today-writing-title">
+      <div class="modal-head"><div><div class="eyebrow">DAILY WRITING</div><h2 id="today-writing-title">今日写作</h2></div><button type="button" class="icon-button" id="today-writing-close" aria-label="关闭">×</button></div>
+      <form id="today-writing-form">
+        <div class="form-grid">
+          <div class="today-writing-picker full" id="today-writing-picker">
+            <label class="field"><span>选择正在写作的稿件</span><input name="draftSearch" type="text" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="today-writing-results" placeholder="点击选择或输入稿件名称" autocomplete="off"></label>
+            <div class="today-writing-results" id="today-writing-results" role="listbox" aria-label="选择稿件" hidden></div>
+          </div>
+          <div class="today-writing-detail full" id="today-writing-detail" hidden>
+            <label class="field"><span>当前字数</span><input name="wordCount" type="number" min="0" step="1" required><small id="today-writing-current"></small></label>
+            <h3>字数变化时间轴</h3><div id="today-writing-timeline"></div>
+          </div>
+        </div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="today-writing-cancel">取消</button><button type="submit" class="button today-writing-button">保存记录</button></div>
+      </form>
+    </section>
+  </div>
   <div class="modal-backdrop" id="manuscript-modal-backdrop" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="manuscript-modal-title">
       <div class="modal-head"><div><div class="eyebrow">MANUSCRIPT PROFILE</div><h2 id="manuscript-modal-title">新增稿件</h2></div><button class="icon-button" id="manuscript-modal-close" aria-label="关闭">×</button></div>
@@ -121,6 +141,7 @@
         <label class="field"><span>字数</span><input name="wordCount" type="number" min="0" placeholder="可选"></label>
         <label class="field full"><span>初稿时间</span><input name="completedAt" type="date"><small>初稿完成的日期，可之后补填或修改。</small></label>
         <label class="field full"><span>最新定稿时间</span><input name="latestFinalAt" type="date"><small>留空时使用初稿时间。之后修改会记录在时间轴中。</small></label>
+        <label class="writing-toggle" hidden><input type="checkbox" name="writing" checked> 正在写作</label>
         <label class="field full"><span>备注</span><textarea name="notes" rows="3" placeholder="记录稿件相关想法、修改计划等…"></textarea></label>
       </div><div class="modal-actions"><button type="button" class="button button-quiet" id="manuscript-modal-cancel">取消</button><button type="submit" class="button button-primary">保存稿件</button></div></form>
     </section>
@@ -166,15 +187,15 @@
   <div class="toast" id="toast" role="status"></div>
   <div class="modal-backdrop" id="submission-calendar-backdrop" hidden>
     <section class="modal submission-calendar-modal" role="dialog" aria-modal="true" aria-labelledby="submission-calendar-title">
-      <div class="modal-head"><div><div class="eyebrow">SUBMISSION CALENDAR</div><h2 id="submission-calendar-title">投稿日历</h2></div><button type="button" class="icon-button" id="calendar-close" aria-label="关闭日历">×</button></div>
+      <div class="modal-head"><div><div class="eyebrow">DAILY ACTIVITY</div><h2 id="submission-calendar-title">投稿与写作日历</h2></div><button type="button" class="icon-button" id="calendar-close" aria-label="关闭日历">×</button></div>
       <div class="submission-calendar-nav"><button type="button" class="mini-button" id="calendar-prev" aria-label="上个月">‹</button><strong id="calendar-month" aria-live="polite"></strong><button type="button" class="mini-button" id="calendar-next" aria-label="下个月">›</button></div>
       <div class="submission-calendar-grid" id="calendar-grid"></div>
-      <div class="submission-calendar-footer"><span><i></i> 有投稿</span><button type="button" class="mini-button" id="calendar-today">回到今天</button></div>
+      <div class="submission-calendar-footer statistics-calendar-legend"><span><i class="submission-dot"></i> 有投稿</span><span><i class="writing-dot"></i> 有写作</span><button type="button" class="mini-button" id="calendar-today">回到今天</button></div>
     </section>
   </div>
   <div class="modal-backdrop" id="calendar-day-backdrop" hidden>
     <section class="modal calendar-day-modal" role="dialog" aria-modal="true" aria-labelledby="calendar-day-title">
-      <div class="modal-head"><div><div class="eyebrow">DAILY SUBMISSIONS</div><h2 id="calendar-day-title"></h2></div><button type="button" class="icon-button" id="calendar-day-close" aria-label="关闭投稿卡片">×</button></div>
+      <div class="modal-head"><div><div class="eyebrow">DAILY ACTIVITY</div><h2 id="calendar-day-title"></h2></div><button type="button" class="icon-button" id="calendar-day-close" aria-label="关闭投稿卡片">×</button></div>
       <div id="calendar-day-content" class="calendar-day-content"></div>
       <div class="modal-actions"><button type="button" class="button button-quiet" id="calendar-day-back">返回日历</button><button type="button" class="button button-primary" id="calendar-day-add">＋ 新增投稿</button></div>
     </section>
