@@ -147,7 +147,7 @@ function bindManuscriptCards(data){$$('[data-manuscript-ask-ai]').forEach(b=>b.o
 function bindManuscriptFilters(data){const categoryList=$('#manuscript-category-list'),statusList=$('#manuscript-status-list'),cards=$('#manuscript-cards');if(!categoryList||!statusList||!cards)return;const refresh=()=>{categoryList.innerHTML=manuscriptCategoryMarkup(data.manuscripts,selectedManuscriptCategory);statusList.innerHTML=manuscriptStatusMarkup(manuscriptsInCategory(data),data,selectedManuscriptStatus);cards.innerHTML=manuscriptCardsMarkup(data,selectedManuscriptCategory,selectedManuscriptStatus,selectedManuscriptSearch);bindManuscriptCards(data);bindDataActions(cards);bindEventMasonry();};const search=$('#manuscript-search');if(search)search.oninput=()=>{selectedManuscriptSearch=search.value;cards.innerHTML=manuscriptCardsMarkup(data,selectedManuscriptCategory,selectedManuscriptStatus,selectedManuscriptSearch);bindManuscriptCards(data);bindDataActions(cards);bindEventMasonry();};categoryList.onclick=e=>{const chip=e.target.closest('[data-select-manuscript-category]');if(!chip)return;selectedManuscriptCategory=chip.dataset.selectManuscriptCategory;refresh();};statusList.onclick=e=>{const chip=e.target.closest('[data-select-manuscript-status]');if(!chip)return;selectedManuscriptStatus=chip.dataset.selectManuscriptStatus;refresh();};}
 function handlePublicationCardAction(e){const button=e.target.closest('[data-pub-post],[data-target-submissions],[data-pub-edit],[data-pub-archive],[data-pub-restore],[data-pub-delete]');if(!button)return;if(button.hasAttribute('data-pub-post'))openModal(null,{journalId:button.dataset.pubPost,noManuscriptPreset:true});else if(button.hasAttribute('data-target-submissions'))showTargetSubmissions(button.dataset.targetSubmissions);else if(button.hasAttribute('data-pub-edit'))openJournalModal(button.dataset.pubEdit);else if(button.hasAttribute('data-pub-archive'))archiveJournal(button.dataset.pubArchive,true);else if(button.hasAttribute('data-pub-restore'))archiveJournal(button.dataset.pubRestore,false);else deleteEntity('journals',button.dataset.pubDelete,'刊物');}
 function bindPublicationCards(data){const chipList=$('#journal-chip-list'),detail=$('#selected-journal-detail');if(!detail)return;const filteredPublications=()=>{const inProgressIds=new Set(data.submissions.filter(s=>statusOf(s)==='PENDING'&&!isHistoryRecord(s,data)).map(s=>s.journalId));return data.journals.filter(j=>j.type!=='event'&&(!journalInProgressOnly||inProgressIds.has(j.id))&&(!journalAcceptedOnly||data.submissions.some(item=>item.journalId===j.id&&statusOf(item)==='ACCEPTED')));};$$('[data-pub-order]',detail).forEach(b=>b.onclick=e=>{e.stopPropagation();movePublicationCategory(b.dataset.pubOrder,Number(b.dataset.direction));});detail.onclick=e=>{const mark=e.target.closest('[data-mark-journal],[data-mark-journal-group]');if(mark){e.stopPropagation();toggleJournalMark(mark.dataset.markJournal||mark.dataset.markJournalGroup,Boolean(mark.dataset.markJournalGroup));return;}const summary=e.target.closest('[data-select-group]');if(summary&&!journalSortMode){setSelectedJournalName(summary.dataset.selectGroup);const groups=groupPublications(filteredPublications());chipList.innerHTML=journalDirectoryMarkup(groups,selectedJournalName,data);detail.innerHTML=journalContentMarkup(groups.filter(group=>group.key===selectedJournalName),data);bindPublicationCards(data);return;}const addPublication=e.target.closest('[data-add-publication-name]');if(addPublication){openJournalModal(null,'publication',{name:addPublication.dataset.addPublicationName});return;}if(e.target.closest('[data-show-all-journals]')){setSelectedJournalName(null);const groups=groupPublications(filteredPublications());chipList.innerHTML=journalDirectoryMarkup(groups,null,data);detail.innerHTML=journalContentMarkup(groups,data);bindPublicationCards(data);return;}handlePublicationCardAction(e);};}
-function bindSubmissionActions(root=document){$$('[data-history-unlock]',root).forEach(b=>b.onclick=()=>restoreHistoryToUnlocked(b.dataset.historyUnlock));$$('[data-history-edit]',root).forEach(b=>b.onclick=()=>editSubmissionHistory(b.dataset.historyEdit));$$('[data-history-delete]',root).forEach(b=>b.onclick=()=>deleteSubmissionHistory(b.dataset.historyDelete));$$('[data-unlocked-group]',root).forEach(b=>b.onclick=()=>showUnlockedGroup(b.dataset.unlockedGroup));$$('[data-repost]',root).forEach(b=>b.onclick=()=>openModal(null,{manuscriptId:b.dataset.repost}));$$('[data-edit]',root).forEach(b=>b.onclick=()=>openModal(b.dataset.edit));$$('[data-accept]',root).forEach(b=>b.onclick=()=>changeStatus(b.dataset.accept,'ACCEPTED'));$$('[data-reject]',root).forEach(b=>b.onclick=()=>changeStatus(b.dataset.reject,'REJECTED'));$$('[data-delete]',root).forEach(b=>b.onclick=()=>deleteSubmission(b.dataset.delete));$$('[data-remove-batch]',root).forEach(b=>b.onclick=()=>removeSubmissionFromBatch(b.dataset.removeBatch));$$('[data-restore]',root).forEach(b=>b.onclick=()=>restoreSubmission(b.dataset.restore));$$('[data-batch-accept]',root).forEach(b=>b.onclick=()=>changeBatchStatus(b.dataset.batchAccept,'ACCEPTED'));$$('[data-batch-reject]',root).forEach(b=>b.onclick=()=>changeBatchStatus(b.dataset.batchReject,'REJECTED'));$$('[data-batch-delete]',root).forEach(b=>b.onclick=()=>deleteBatch(b.dataset.batchDelete));$$('[data-batch-restore]',root).forEach(b=>b.onclick=()=>restoreBatch(b.dataset.batchRestore));$$('[data-stat-detail]').forEach(b=>b.onclick=()=>showStatDetail(b.dataset.statDetail));}
+function bindSubmissionActions(root=document){$$('[data-unlocked-group-delete]',root).forEach(b=>b.onclick=()=>deleteUnlockedGroup(b.dataset.unlockedGroupDelete));$$('[data-history-unlock]',root).forEach(b=>b.onclick=()=>restoreHistoryToUnlocked(b.dataset.historyUnlock));$$('[data-history-edit]',root).forEach(b=>b.onclick=()=>editSubmissionHistory(b.dataset.historyEdit));$$('[data-history-delete]',root).forEach(b=>b.onclick=()=>deleteSubmissionHistory(b.dataset.historyDelete));$$('[data-unlocked-group]',root).forEach(b=>b.onclick=()=>showUnlockedGroup(b.dataset.unlockedGroup));$$('[data-repost]',root).forEach(b=>b.onclick=()=>openModal(null,{manuscriptId:b.dataset.repost}));$$('[data-edit]',root).forEach(b=>b.onclick=()=>openModal(b.dataset.edit));$$('[data-accept]',root).forEach(b=>b.onclick=()=>changeStatus(b.dataset.accept,'ACCEPTED'));$$('[data-reject]',root).forEach(b=>b.onclick=()=>changeStatus(b.dataset.reject,'REJECTED'));$$('[data-delete]',root).forEach(b=>b.onclick=()=>deleteSubmission(b.dataset.delete));$$('[data-remove-batch]',root).forEach(b=>b.onclick=()=>removeSubmissionFromBatch(b.dataset.removeBatch));$$('[data-restore]',root).forEach(b=>b.onclick=()=>restoreSubmission(b.dataset.restore));$$('[data-batch-accept]',root).forEach(b=>b.onclick=()=>changeBatchStatus(b.dataset.batchAccept,'ACCEPTED'));$$('[data-batch-reject]',root).forEach(b=>b.onclick=()=>changeBatchStatus(b.dataset.batchReject,'REJECTED'));$$('[data-batch-delete]',root).forEach(b=>b.onclick=()=>deleteBatch(b.dataset.batchDelete));$$('[data-batch-restore]',root).forEach(b=>b.onclick=()=>restoreBatch(b.dataset.batchRestore));$$('[data-stat-detail]').forEach(b=>b.onclick=()=>showStatDetail(b.dataset.statDetail));}
 function recommendationInProgressMarkup(records,data){if(!records.length)return'<div class="recommendation-empty-note">目前没有正在投稿的记录。</div>';return records.map(s=>{const journal=data.journals.find(item=>item.id===s.journalId);return`<article class="recommendation-active-submission"><div class="recommendation-active-copy"><button type="button" class="recommendation-profile-link" data-profile-info="${s.journalId}">${profileDisplayNameMarkup(journal)}</button><small>投稿日期：${fmt(s.submittedAt,{year:'numeric',month:'2-digit',day:'2-digit'})}</small><small class="${leftClass(s,journal)}">${leftText(s,journal)}</small><div class="submission-progress recommendation-active-progress" role="img" aria-label="等待进度 ${elapsedProgress(s,journal)}%" title="等待进度 ${elapsedProgress(s,journal)}%"><span style="width:${elapsedProgress(s,journal)}%"></span></div></div><span class="pill pending">正在投稿</span></article>`;}).join('');}
 function openRecommendationDialog(data,manuscriptId,mode,bucket){const manuscript=data.manuscripts.find(item=>item.id===manuscriptId);if(!manuscript)return;const options=mode==='dismissed'?buildRecommendations(data,{dismissed:true}):bucket==='accepted'?buildRecommendations(data,{afterAccepted:true}):buildRecommendations(data,{multi:bucket==='multi'}),items=options.filter(item=>item.manuscript.id===manuscriptId),inProgress=bucket==='multi'?data.submissions.filter(s=>s.manuscriptId===manuscriptId&&statusOf(s)==='PENDING'&&!isHistoryRecord(s,data)):[];$('#recommendation-dialog-eyebrow').textContent=bucket==='multi'?'一稿多投 · 其他可投机会':bucket==='accepted'?'已录用 · 其他可投机会':mode==='dismissed'?'已取消的建议':'一稿一投 · 可投对象';$('#recommendation-dialog-title').textContent=manuscript.title;$('#recommendation-dialog-subtitle').textContent=`${manuscriptCategory(manuscript)||'未分类'}${manuscript.wordCount?` · ${manuscript.wordCount} 字`:''}${mode==='dismissed'?'':bucket==='multi'?` · 当前在投 ${inProgress.length} 篇 · 还可投 ${items.length} 个对象`:` · ${items.length} 个可投对象`}`;const progressSection=bucket==='multi'?`<section class="recommendation-dialog-section active-submissions-section"><h3>正在投稿 <span>${inProgress.length}</span></h3>${recommendationInProgressMarkup(inProgress,data)}</section>`:'',optionsTitle=mode==='dismissed'?'已取消的投稿对象':bucket==='multi'?'可以继续投稿':'可投刊物 / 活动';$('#recommendation-dialog-content').innerHTML=`<button type="button" class="mini-button recommendation-manuscript-info" data-manuscript-info="${manuscript.id}">查看稿件信息</button>${progressSection}<section class="recommendation-dialog-section"><h3>${optionsTitle}${mode==='dismissed'?'':` <span>${items.length}</span>`}</h3>${mode!=='dismissed'?'<input type="search" class="search-input recommendation-search" id="recommendation-search" placeholder="搜索刊物或活动全名…" aria-label="搜索刊物或活动全名">':''}${items.length?items.map(item=>recommendationOptionMarkup(item,mode,true)).join(''):'<div class="recommendation-empty-note">目前没有其他符合条件的投稿对象。</div>'}</section>`;$('#recommendation-dialog-backdrop').hidden=false;const recommendationSearch=$('#recommendation-search');if(recommendationSearch)recommendationSearch.oninput=()=>{const query=recommendationSearch.value.trim().toLocaleLowerCase();$$('.recommendation-dialog-section:not(.active-submissions-section) .recommendation-card',$('#recommendation-dialog-content')).forEach(card=>{card.style.display=card.textContent.toLocaleLowerCase().includes(query)?'':'none';});};bindRecommendationActions($('#recommendation-dialog-content'));}
 function bindRecommendationActions(root=document){$$('[data-profile-info]',root).forEach(b=>b.onclick=()=>showProfileInfo(b.dataset.profileInfo));$$('[data-manuscript-info]',root).forEach(b=>b.onclick=()=>showManuscriptSubmissions(b.dataset.manuscriptInfo,b.dataset.submissionContext));$$('[data-target-manuscripts]',root).forEach(b=>b.onclick=()=>showTargetManuscripts(b.dataset.targetManuscripts));$$('[data-recommend-manuscript]',root).forEach(b=>b.onclick=()=>{if(b.closest('#recommendation-dialog-content'))$('#recommendation-dialog-backdrop').hidden=true;openModal(null,{manuscriptId:b.dataset.recommendManuscript,journalId:b.dataset.recommendJournal});});$$('[data-cancel-recommendation]',root).forEach(b=>b.onclick=()=>{if(b.closest('#recommendation-dialog-content'))$('#recommendation-dialog-backdrop').hidden=true;setRecommendationDismissed(b.dataset.cancelRecommendation,b.dataset.recommendJournalId,true);});$$('[data-restore-recommendation]',root).forEach(b=>b.onclick=()=>{if(b.closest('#recommendation-dialog-content'))$('#recommendation-dialog-backdrop').hidden=true;setRecommendationDismissed(b.dataset.restoreRecommendation,b.dataset.recommendJournalId,false);});}
@@ -161,13 +161,57 @@ function syncSubmissionTargetMode(){const f=$('#submission-form'),option=f.eleme
 function recalcDate(){const f=$('#submission-form'),option=f.elements.journalId.selectedOptions[0];if(option?.dataset.type==='event'){syncSubmissionTargetMode();return;}if(!f.elements.submittedAt.value||f.elements.freezeDays.value==='')return;const start=new Date(`${f.elements.submittedAt.value}T00:00:00`),days=Number(f.elements.freezeDays.value);if(Number.isFinite(days)){start.setDate(start.getDate()+days);f.elements.unlockedAt.value=dateString(start);}}
 async function changeBatchStatus(batchId,status){const records=(await all('submissions')).filter(s=>s.batchId===batchId);if(!records.length)return;for(const record of records){record.status=status;if(status==='ACCEPTED')record.acceptedAt=today();if(status==='REJECTED')record.rejectedAt=today();await put('submissions',record);}toast(status==='ACCEPTED'?`已记录这一批 ${records.length} 篇的录用，恭喜！`:`已将这一批 ${records.length} 篇标记为退稿`);render();}
 async function restoreBatch(batchId){const records=(await all('submissions')).filter(s=>s.batchId===batchId&&(s.status==='ACCEPTED'||s.status==='REJECTED'||s.status==='WITHDRAWN'));if(!records.length)return;for(const record of records){record.status='PENDING';record.manuallyUnlockedAt='';record.acceptedAt=null;record.rejectedAt='';record.withdrawnAt='';await put('submissions',record);}toast(`已撤回这一批 ${records.length} 篇，放回等待回复`);render();}
-async function deleteBatch(batchId){const records=(await all('submissions')).filter(s=>s.batchId===batchId);if(!records.length)return;const confirmed=await confirmDeletion({heading:'确认删除整批投稿',copy:`将删除这一批次的 ${records.length} 条投稿记录，删除后无法恢复。请输入「确认」两个字以继续：`,hint:'确认',expected:'确认'});if(!confirmed)return;for(const record of records)await remove('submissions',record.id);toast('批次已删除');render();}
+async function deleteBatch(batchId) {
+  const records = (await all('submissions')).filter(item => item.batchId === batchId);
+  if (!records.length) return;
+  const confirmed = await confirmDeletion({
+    heading: '确认删除整批投稿',
+    copy: `将删除这一批次的 ${records.length} 条当前投稿记录。投稿历史会保留。`,
+    confirmOnly: true
+  });
+  if (!confirmed || !await removeLiveSubmissions(records.map(item => item.id))) return;
+  toast('批次已删除');
+  await render();
+}
+
 async function changeStatus(id,status){const data=await all('submissions'),s=data.find(x=>x.id===id);if(!s)return;s.status=status;if(status==='UNLOCKED')s.manuallyUnlockedAt=today();if(status==='ACCEPTED')s.acceptedAt=today();if(status==='REJECTED')s.rejectedAt=today();await put('submissions',s);toast(status==='ACCEPTED'?'已记录录用，恭喜！':status==='UNLOCKED'?'已解冻，记录已移至已解冻':'已更新投稿状态');render();}
-function confirmDeletion({heading='确认删除',copy='',hint='',expected='确认'}={}){const backdrop=$('#delete-confirm-backdrop'),form=$('#delete-confirm-form'),input=$('#delete-confirm-input'),submit=$('#delete-confirm-submit');$('#delete-confirm-title-heading').textContent=heading;const copyEl=$('#delete-confirm-copy');if(copyEl)copyEl.textContent=copy;$('#delete-confirm-name').textContent=hint;input.value='';submit.disabled=true;backdrop.hidden=false;input.focus();return new Promise(resolve=>{let finished=false;const finish=confirmed=>{if(finished)return;finished=true;backdrop.hidden=true;if(resolveDeleteConfirmation===finish)resolveDeleteConfirmation=null;resolve(confirmed);};resolveDeleteConfirmation=finish;input.oninput=()=>{submit.disabled=input.value.trim()!==expected;};form.onsubmit=event=>{event.preventDefault();if(input.value.trim()===expected)finish(true);};$('#delete-confirm-cancel').onclick=$('#delete-confirm-close').onclick=()=>finish(false);backdrop.onclick=event=>{if(event.target===backdrop)finish(false);};});}
+function confirmDeletion({heading='确认删除',copy='',hint='',expected='确认',confirmOnly=false}={}){const backdrop=$('#delete-confirm-backdrop'),form=$('#delete-confirm-form'),input=$('#delete-confirm-input'),submit=$('#delete-confirm-submit');$('#delete-confirm-title-heading').textContent=heading;const copyEl=$('#delete-confirm-copy');if(copyEl)copyEl.textContent=copy;const name=$('#delete-confirm-name');name.textContent=hint;name.hidden=confirmOnly;input.hidden=confirmOnly;input.value='';submit.disabled=!confirmOnly;backdrop.hidden=false;(confirmOnly?submit:input).focus();return new Promise(resolve=>{let finished=false;const finish=confirmed=>{if(finished)return;finished=true;backdrop.hidden=true;if(resolveDeleteConfirmation===finish)resolveDeleteConfirmation=null;resolve(confirmed);};resolveDeleteConfirmation=finish;input.oninput=()=>{submit.disabled=input.value.trim()!==expected;};form.onsubmit=event=>{event.preventDefault();if(confirmOnly||input.value.trim()===expected)finish(true);};$('#delete-confirm-cancel').onclick=$('#delete-confirm-close').onclick=()=>finish(false);backdrop.onclick=event=>{if(event.target===backdrop)finish(false);};});}
 function confirmManuscriptDeletion(title){return confirmDeletion({heading:'确认删除稿件',copy:'删除后无法恢复。请输入完整作品名称以确认：',hint:title,expected:title});}
 async function deleteManuscript(id){const data=await dataset(),manuscript=data.manuscripts.find(item=>item.id===id);if(!manuscript)return;if(data.submissions.some(item=>item.manuscriptId===id)){toast('该稿件还有投稿记录，暂时不能删除');return;}if(!await confirmManuscriptDeletion(manuscript.title))return;await remove('manuscripts',id);await removeMarkdownHandle(id,'manuscripts');toast('稿件已删除');render();}
 async function restoreSubmission(id){const submissions=await all('submissions'),record=submissions.find(s=>s.id===id);if(!record)return;record.status='PENDING';record.manuallyUnlockedAt='';record.acceptedAt=null;record.rejectedAt='';record.withdrawnAt='';await put('submissions',record);toast(statusOf(record)==='PENDING'?'已撤回，放回投稿中':'已撤回；原解冻日期已过，放入已解冻');render();}
-async function deleteSubmission(id){const data=await dataset(),record=data.submissions.find(s=>s.id===id);if(!record)return;const manuscript=data.manuscripts.find(m=>m.id===record.manuscriptId),journal=data.journals.find(j=>j.id===record.journalId);const confirmed=await confirmDeletion({heading:'确认删除投稿记录',copy:`将删除「${manuscript?.title||'未命名稿件'}」投给「${journal?profileDisplayName(journal):'未知刊物'}」的这条记录，删除后无法恢复。请输入「确认」两个字以继续：`,hint:'确认',expected:'确认'});if(!confirmed)return false;await remove('submissions',id);toast('投稿记录已删除');render();return true;}
+async function removeLiveSubmissions(ids) {
+  const selected = new Set(ids);
+  const previous = dataStore.submissions;
+  // Preserve any completed history before removing the live records.
+  syncSubmissionHistory();
+  dataStore.submissions = previous.filter(record => !selected.has(record.id));
+  try {
+    await persistCurrentData();
+    return true;
+  } catch {
+    dataStore.submissions = previous;
+    toast('删除失败，请检查数据文件夹后重试');
+    return false;
+  }
+}
+
+async function deleteSubmission(id) {
+  const data = await dataset();
+  const record = data.submissions.find(item => item.id === id);
+  if (!record) { toast('这条投稿记录已不存在'); return false; }
+  const manuscript = data.manuscripts.find(item => item.id === record.manuscriptId);
+  const journal = data.journals.find(item => item.id === record.journalId);
+  const confirmed = await confirmDeletion({
+    heading: '确认删除投稿记录',
+    copy: `将删除「${manuscript?.title || '未命名稿件'}」投给「${journal ? profileDisplayName(journal) : '未知刊物'}」的这条记录。投稿历史会保留。`,
+    confirmOnly: true
+  });
+  if (!confirmed || !await removeLiveSubmissions([id])) return false;
+  toast('投稿记录已删除');
+  await render();
+  return true;
+}
+
 async function removeSubmissionFromBatch(id){const submissions=await all('submissions'),submission=submissions.find(item=>item.id===id);if(!submission?.batchId)return;const group=submissions.filter(item=>item.batchId===submission.batchId),remaining=group.filter(item=>item.id!==id);submission.batchId='';await put('submissions',submission);if(remaining.length===1){remaining[0].batchId='';await put('submissions',remaining[0]);}toast(remaining.length<=1?'已恢复为单条投稿':'稿件已移出该批次');render();}
 async function setRecommendationDismissed(manuscriptId,journalId,dismissed){const manuscript=(await all('manuscripts')).find(item=>item.id===manuscriptId);if(!manuscript)return;const ids=new Set(manuscript.dismissedJournalIds||[]);if(dismissed)ids.add(journalId);else ids.delete(journalId);manuscript.dismissedJournalIds=[...ids];await put('manuscripts',manuscript);toast(dismissed?'已取消这条投稿建议':'已恢复这条投稿建议');render();}
 async function archiveJournal(id,archived){const items=await all('journals'),journal=items.find(j=>j.id===id);if(!journal)return;journal.archived=archived;await put('journals',journal);toast(archived?`${journal.type==='event'?'活动':'刊物'}已归档，历史记录仍保留`:`${journal.type==='event'?'活动':'刊物'}已恢复`);render();}
@@ -839,10 +883,25 @@ function renderUnlockedGroups(rows, data) {
       <td><button type="button" class="record-detail-link" data-unlocked-group="${esc(id)}">${journalCount} 个刊物</button></td>
       <td>多次投稿</td><td>—</td><td>—</td>
       <td><span class="pill unlocked">已解冻·${elapsedDays}天</span></td>
-      <td><div class="table-actions"><button type="button" data-repost="${esc(id)}">投稿</button><button type="button" data-unlocked-group="${esc(id)}">查看</button></div></td>
+      <td><div class="table-actions"><button type="button" data-repost="${esc(id)}">投稿</button><button type="button" data-unlocked-group="${esc(id)}">查看</button><button type="button" data-unlocked-group-delete="${esc(id)}">删除</button></div></td>
     </tr>`;
   }).join('');
   return `<div class="table-wrap"><table class="data-table"><thead><tr><th>稿件</th><th>刊物</th><th>投稿日期</th><th>征稿截止时间</th><th>解冻/公布时间</th><th>状态 / 时间</th><th>操作</th></tr></thead><tbody>${body}</tbody></table></div>`;
+}
+
+async function deleteUnlockedGroup(id) {
+  const data = await dataset();
+  const records = data.submissions.filter(item => item.manuscriptId === id && isCurrentUnlocked(item, data));
+  if (!records.length) { toast('没有可删除的已解冻记录'); return; }
+  const title = data.manuscripts.find(item => item.id === id)?.title || '未命名稿件';
+  const confirmed = await confirmDeletion({
+    heading: '确认删除已解冻记录',
+    copy: `将删除《${title}》当前的 ${records.length} 条已解冻记录。投稿历史会保留。`,
+    confirmOnly: true
+  });
+  if (!confirmed || !await removeLiveSubmissions(records.map(item => item.id))) return;
+  toast('已解冻记录已删除');
+  await render();
 }
 
 async function showUnlockedGroup(id) {
@@ -1423,8 +1482,20 @@ function checkReminders(data = dataStore) {
   if (Array.isArray(state.unlocked)) {
     const added = unlocked.filter(record => !state.unlocked.includes(signature(record)));
     if (added.length) {
-      const names = [...new Set(added.map(record => data.manuscripts.find(m => m.id === record.manuscriptId)?.title || '未命名稿件'))];
-      void deliverReminder('新增已解冻', names.join('、') + ` · ${added.length} 条记录`);
+      const changedAt = record => String(record.manuallyUnlockedAt || record.rejectedAt || record.unlockedAt || record.submittedAt || '');
+      const record = [...added].sort((a, b) =>
+        changedAt(b).localeCompare(changedAt(a)) || compareSubmissionNewest(a, b)
+      )[0];
+      {
+        const manuscript = data.manuscripts.find(m => m.id === record.manuscriptId)?.title || '未命名稿件';
+        const journal = data.journals.find(j => j.id === record.journalId)?.name || '未知刊物';
+        const ended = record.manuallyUnlockedAt || record.rejectedAt || record.unlockedAt || today();
+        const days = Math.max(0, dayDiff(String(record.submittedAt || '').slice(0, 10), String(ended).slice(0, 10)) || 0);
+        const message = statusOf(record) === 'REJECTED'
+          ? `《${manuscript}》投稿《${journal}》等待${days}天后已退稿。`
+          : `《${manuscript}》已等待《${journal}》${days}天未回复，已解冻。`;
+        void deliverReminder('新增已解冻', message);
+      }
     }
   }
   state.unlocked = current;

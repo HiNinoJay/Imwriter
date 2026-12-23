@@ -482,3 +482,10 @@ button.writing-day:hover{outline:2px solid #444941;outline-offset:1px}
 .reminder-range strong{color:var(--ink)}
 .reminder-range input{width:100%;accent-color:#397bb6;cursor:pointer}
 .reminder-range small{display:flex;justify-content:space-between;font-size:11px}
+
+#delete-confirm-backdrop .modal{display:block;overflow:auto}
+#delete-confirm-backdrop form{display:block;overflow:visible}
+#delete-confirm-backdrop .delete-confirm-copy{margin:0 0 16px;line-height:1.8;overflow-wrap:anywhere}
+#delete-confirm-backdrop .delete-confirm-input{display:block}
+#delete-confirm-backdrop [hidden]{display:none}
+#delete-confirm-backdrop .modal-actions{margin-top:21px;padding-top:17px}
