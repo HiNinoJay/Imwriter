@@ -6,7 +6,7 @@
   "main": "desktop/main.cjs",
   "private": true,
   "scripts": {
-    "web": "python3 -m http.server 8000",
+    "web": "node desktop/web-server.cjs",
     "desktop": "electron .",
     "dist:mac": "electron-builder --mac dmg --x64 --arm64 --publish never",
     "dist:win": "electron-builder --win nsis --x64 --publish never"
@@ -27,7 +27,9 @@
       "styles.css",
       "desktop/**/*",
       "package.json",
-      "LICENSE"
+      "LICENSE",
+      "assets/vendor/**/*",
+      "markdown-tools.js"
     ],
     "mac": {
       "category": "public.app-category.productivity",
@@ -73,5 +75,11 @@
       "LICENSE"
     ]
   },
-  "license": "GPL-3.0-only"
+  "license": "GPL-3.0-only",
+  "dependencies": {
+    "docx": "^9.19.0",
+    "docx-preview": "^0.4.1",
+    "markdown-it": "^15.2.1",
+    "nodemailer": "^11.1.0"
+  }
 }

@@ -101,7 +101,7 @@ function manuscriptCategoryMarkup(manuscripts,selected){const categories=manuscr
 function manuscriptSubmissionFlags(m,data){const records=data.submissions.filter(s=>s.manuscriptId===m.id),accepted=records.some(s=>statusOf(s)==='ACCEPTED'),active=records.some(s=>{const status=statusOf(s);return(status==='PENDING'||(status==='UNLOCKED'&&isCurrentUnlocked(s,data)))&&!isHistoryRecord(s,data)});return{records,accepted,active,idle:!accepted&&!active};}
 function manuscriptsInCategory(data){return data.manuscripts.filter(m=>!selectedManuscriptCategory||manuscriptType(m)===selectedManuscriptCategory);}
 function manuscriptStatusMarkup(manuscripts,data,selected){const counts={active:0,idle:0,accepted:0,discarded:0};for(const m of manuscripts){if(m.discarded){counts.discarded++;continue;}const flags=manuscriptSubmissionFlags(m,data);if(flags.active)counts.active++;if(flags.accepted)counts.accepted++;if(flags.idle)counts.idle++;}const options=[['','全部',manuscripts.length],['PENDING','投稿中',counts.active],['UNSUBMITTED','未投稿',counts.idle],['ACCEPTED','已录用',counts.accepted],['DISCARDED','废稿',counts.discarded]];return options.map(([value,label,count])=>`<button type="button" class="journal-chip ${selected===value?'selected':''}" data-select-manuscript-status="${value}">${label} <small>${count}</small></button>`).join('');}
-function manuscriptCardsMarkup(data,category='',status='',query=''){const manuscripts=[...data.manuscripts].filter(m=>!category||manuscriptType(m)===category).filter(m=>String(m.title||'').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).filter(m=>{if(!status)return true;const flags=manuscriptSubmissionFlags(m,data);return status==='DISCARDED'?Boolean(m.discarded):m.discarded?false:status==='PENDING'?flags.active:status==='ACCEPTED'?flags.accepted:flags.idle;}).sort((a,b)=>(b.latestFinalAt||b.completedAt||'').localeCompare(a.latestFinalAt||a.completedAt||'')||(b.createdAt||'').localeCompare(a.createdAt||'')||data.manuscripts.indexOf(b)-data.manuscripts.indexOf(a));return manuscripts.length?manuscripts.map(m=>{const subs=data.submissions.filter(s=>s.manuscriptId===m.id);return`<article class="manuscript-card"><div class="card-top"><div><h3>${esc(m.title)}${journalFlagMarkup(m.marked)} <span class="manuscript-type-badge" data-genre="${esc(manuscriptType(m))}">${esc(manuscriptType(m))}</span> ${m.discarded?'<span class="pill rejected">废稿</span>':''}</h3><p class="manuscript-id">ID：${esc(m.id)}</p><p>${esc(m.genre||'未填写体裁')}${m.wordCount?` · ${m.wordCount} 字`:''}</p>${m.notes?`<p class="journal-detail journal-notes">备注：${esc(m.notes)}</p>`:''}</div><button type="button" class="journal-mark-button activity-mark-button" data-mark-manuscript="${esc(m.id)}" aria-label="标记稿件" aria-pressed="${Boolean(m.marked)}" title="标记稿件">${journalTagIcon()}</button></div><div class="journal-card-actions">${m.discarded?'':`<button class="mini-button accept" data-manuscript-post="${m.id}">投稿</button>`}<button class="mini-button" data-discard-manuscript="${esc(m.id)}">${m.discarded?'恢复稿件':'揉成一团'}</button><button class="mini-button" data-manuscript-submissions="${m.id}">投稿情况</button><button class="mini-button" data-edit-manuscript="${m.id}">编辑</button><button class="mini-button danger" title="删除稿件" data-delete-manuscript="${m.id}">删除</button></div><div class="journal-metrics"><div><b>${subs.length}</b><span>投稿次数</span></div><div><b>${subs.filter(s=>statusOf(s)==='ACCEPTED').length}</b><span>录用</span></div><div><button type="button" class="final-date-link" data-final-timeline="${esc(m.id)}" title="查看定稿时间轴">${(m.latestFinalAt||m.completedAt)?fmt(m.latestFinalAt||m.completedAt,{year:'numeric',month:'2-digit',day:'2-digit'}):'—'}</button><span>最新定稿时间</span></div></div></article>`}).join('') : empty(status==='PENDING'?'没有正在投稿的稿件':status==='ACCEPTED'?'还没有被录用的稿件':status==='UNSUBMITTED'?'没有待投的稿件':category?`${category}类稿件暂时为空`:'还没有稿件',status?'可以切换筛选条件看看其他稿件。':category?'可以在新增或编辑稿件时选择这个分类。':'先建立稿件档案，再为它记录投稿去向。','manuscript');}
+function manuscriptCardsMarkup(data,category='',status='',query=''){const manuscripts=[...data.manuscripts].filter(m=>!category||manuscriptType(m)===category).filter(m=>String(m.title||'').toLocaleLowerCase().includes(query.trim().toLocaleLowerCase())).filter(m=>{if(!status)return true;const flags=manuscriptSubmissionFlags(m,data);return status==='DISCARDED'?Boolean(m.discarded):m.discarded?false:status==='PENDING'?flags.active:status==='ACCEPTED'?flags.accepted:flags.idle;}).sort((a,b)=>(b.latestFinalAt||b.completedAt||'').localeCompare(a.latestFinalAt||a.completedAt||'')||(b.createdAt||'').localeCompare(a.createdAt||'')||data.manuscripts.indexOf(b)-data.manuscripts.indexOf(a));return manuscripts.length?manuscripts.map(m=>{const subs=data.submissions.filter(s=>s.manuscriptId===m.id);return`<article class="manuscript-card"><div class="card-top"><div><h3>${esc(m.title)}${journalFlagMarkup(m.marked)} <span class="manuscript-type-badge" data-genre="${esc(manuscriptType(m))}">${esc(manuscriptType(m))}</span> ${m.discarded?'<span class="pill rejected">废稿</span>':''}</h3><p class="manuscript-id">ID：${esc(m.id)}</p>${m.markdownFile?`<p class="markdown-file-label">已关联 · ${esc(m.markdownFile.name)}</p>` : ''}<p>${esc(m.genre||'未填写体裁')}${m.wordCount?` · ${m.wordCount} 字`:''}</p>${m.notes?`<p class="journal-detail journal-notes">备注：${esc(m.notes)}</p>`:''}</div><button type="button" class="journal-mark-button activity-mark-button" data-mark-manuscript="${esc(m.id)}" aria-label="标记稿件" aria-pressed="${Boolean(m.marked)}" title="标记稿件">${journalTagIcon()}</button></div><div class="journal-card-actions">${m.discarded?'':`<button class="mini-button accept" data-manuscript-post="${m.id}">投稿</button>`}<button class="mini-button" data-discard-manuscript="${esc(m.id)}">${m.discarded?'恢复稿件':'揉成一团'}</button><button type="button" class="mini-button" data-manuscript-link="${esc(m.id)}">${m.markdownFile?'重新关联':'关联文件'}</button>${m.markdownFile?`<button type="button" class="mini-button" data-manuscript-preview="${esc(m.id)}">读取关联</button>` : ''}<button class="mini-button" data-manuscript-submissions="${m.id}">投稿情况</button><button class="mini-button" data-edit-manuscript="${m.id}">编辑</button><button class="mini-button danger" title="删除稿件" data-delete-manuscript="${m.id}">删除</button></div><div class="journal-metrics"><div><b>${subs.length}</b><span>投稿次数</span></div><div><b>${subs.filter(s=>statusOf(s)==='ACCEPTED').length}</b><span>录用</span></div><div><button type="button" class="final-date-link" data-final-timeline="${esc(m.id)}" title="查看定稿时间轴">${(m.latestFinalAt||m.completedAt)?fmt(m.latestFinalAt||m.completedAt,{year:'numeric',month:'2-digit',day:'2-digit'}):'—'}</button><span>最新定稿时间</span></div></div></article>`}).join('') : empty(status==='PENDING'?'没有正在投稿的稿件':status==='ACCEPTED'?'还没有被录用的稿件':status==='UNSUBMITTED'?'没有待投的稿件':category?`${category}类稿件暂时为空`:'还没有稿件',status?'可以切换筛选条件看看其他稿件。':category?'可以在新增或编辑稿件时选择这个分类。':'先建立稿件档案，再为它记录投稿去向。','manuscript');}
 function submissionCategoryFor(s,data){const manuscript=data.manuscripts.find(m=>m.id===s.manuscriptId),journal=data.journals.find(j=>j.id===s.journalId);return manuscriptCategory(manuscript||{})||manuscript?.genre||journal?.category||'未分类';}
 function submissionCategoryFor(s,data){const manuscript=data.manuscripts.find(m=>m.id===s.manuscriptId),journal=data.journals.find(j=>j.id===s.journalId);return manuscriptCategory(manuscript||{})||manuscript?.genre||journal?.category||'未分类';}
 function publicationCardsMarkup(entries,data){if(!entries.length)return'<div class="empty-inline">该刊物暂时没有分类资料</div>';return`<div class="journal-grid">${entries.map((j,index)=>{const records=data.submissions.filter(s=>s.journalId===j.id),accepted=records.filter(s=>statusOf(s)==='ACCEPTED').length,link=safeJournalUrl(j.url),section=(j.section||'').trim(),name=profileDisplayName(j);return`<article class="journal-card publication-category-card${accepted?' has-accepted':''}${records.some(s=>statusOf(s)==='PENDING'&&!isHistoryRecord(s,data))?' has-in-progress':''} ${j.archived?'archived-card':''}"><div class="card-top"><div><span class="journal-category">${esc(section?`${section} · ${j.category||'未分类'}`:j.category||'未分类')}${j.archived?' · 已归档':''}</span><h3>${esc(name)}${journalFlagMarkup(j.marked)}</h3><p>${esc(j.method||'投稿方式待补充')}${j.freezeDays?` · 默认 ${j.freezeDays} 天解冻`:''}</p>${suggestedWordRange(j)?`<p>建议字数：${esc(suggestedWordRange(j))}</p>`:''}</div>${journalCategoryControls(j,index,entries.length,name)}</div>${j.email?`<p class="journal-detail"><button type="button" class="email-copy" data-copy-email="${esc(j.email)}" title="复制投稿邮箱">${esc(j.email)}</button></p>`:''}${link?`<a class="journal-link" href="${esc(link)}" target="_blank" rel="noopener noreferrer">投稿相关链接 ↗</a>`:''}${j.notes?`<p class="journal-detail journal-notes">${esc(j.notes)}</p>`:''}<div class="journal-card-actions">${j.archived?'':`<button class="mini-button accept" data-pub-post="${j.id}">投稿</button>`}<button class="mini-button" data-target-submissions="${j.id}">投稿情况</button><button class="mini-button" data-pub-edit="${j.id}">编辑</button>${j.archived?`<button class="mini-button accept" data-pub-restore="${j.id}">恢复</button>`:`<button class="mini-button" data-pub-archive="${j.id}">归档</button>`}<button class="mini-button danger" data-pub-delete="${j.id}">删除</button></div><div class="journal-metrics"><div><b>${records.length}</b><span>投稿次数</span></div><div><b>${accepted}</b><span>录用</span></div><div><b>${records.length?Math.round(accepted/records.length*100):0}%</b><span>录用率</span></div></div></article>`}).join('')}</div>`;}
@@ -143,7 +143,7 @@ if(currentView==='overview'){const idleDays=daysSinceLastSubmission(data.submiss
 bindPage(data);bindStatisticsCalendar(data);bindEventMasonry();}
 function submissionTableRow(s,data,batchId=''){const {manuscript,journal}=lookup(data,s),st=statusOf(s),hidden=batchId?' hidden':'';return`<tr${hidden}${batchId?' class=\"batch-child-row\"':''} data-batch-child="${esc(batchId)}">${currentView==='pending'?`<td>${batchId?'':`<input type="checkbox" class="batch-row-select" data-batch-select="${s.id}" aria-label="选择这条投稿">`}</td>`:''}<td class="primary-cell batch-manuscript-cell">${currentView==='pending'||currentView==='accepted'||currentView==='unlocked'?`<button type="button" class="record-detail-link" data-manuscript-info="${s.manuscriptId}" data-submission-context="${esc(s.id)}">${esc(manuscript?.title||'未命名')}</button>`:esc(manuscript?.title||'未命名')}</td><td>${currentView==='pending'||currentView==='accepted'||currentView==='unlocked'?`<button type="button" class="record-detail-link" data-profile-info="${s.journalId}">${profileDisplayNameMarkup(journal)}</button>`:profileDisplayNameMarkup(journal)}</td><td>${fmt(s.submittedAt,{year:'numeric',month:'2-digit',day:'2-digit'})}</td><td>${s.targetType==='EVENT'?esc(formatEventTime(journal?.submissionDeadline||s.submissionDeadlineSnapshot||s.eventDateTimeSnapshot)):'日常投稿'}</td><td>${s.targetType==='EVENT'?esc(formatEventTime(journal?.eventDateTime||s.eventDateTimeSnapshot)) :fmt(s.unlockedAt,{year:'numeric',month:'2-digit',day:'2-digit'})}</td>${currentView==='accepted'?`<td>${s.acceptedAt?fmt(s.acceptedAt,{year:'numeric',month:'2-digit',day:'2-digit'}):'—'}</td>`:''}<td><span class="pill ${currentView==='history'&&st!=='UNLOCKED'?'rejected':statusClass(st)}">${currentView==='history'?historyReason(s,data):currentView==='unlocked'?`已解冻·${unlockedElapsedDays(s)}天`:currentView==='pending'&&isCollectingSubmission(s,journal)?'征稿中':currentView==='pending'&&st==='PENDING'?`投稿中·${Math.max(0,dayDiff(s.submittedAt,today())||0)}天`:statusName(st)}</span>${currentView==='unlocked'?'':st==='PENDING'||st==='UNLOCKED'?`<div class="date-caption ${leftClass(s,journal)}">${leftText(s,journal)}</div>`:''}<div class="submission-progress${st==='REJECTED'?' is-rejected':''}${s.targetType!=='EVENT'&&st==='PENDING'&&elapsedProgress(s,journal)>=50?' is-halfway':''}" role="img" aria-label="等待进度 ${elapsedProgress(s,journal)}%" title="等待进度 ${elapsedProgress(s,journal)}%"><span style="width:${elapsedProgress(s,journal)}%"></span></div></td><td><div class="table-actions">${currentView==='history'?`<button data-history-edit="${esc(s.id)}">编辑</button><button data-history-unlock="${esc(s.id)}">放回到已解冻</button>`:currentView==='accepted'?`<button data-edit="${s.id}">查看</button><button data-restore="${s.id}">撤回</button>`:currentView==='unlocked'?`<button data-repost="${esc(s.manuscriptId)}">投稿</button><button data-edit="${s.id}">编辑</button>`:st==='PENDING'||st==='UNLOCKED'?`<button data-edit="${s.id}">编辑</button><button data-accept="${s.id}">录用</button><button data-reject="${s.id}">退稿</button>`:`<button data-edit="${s.id}">查看</button>`}${s.batchId&&currentView==='pending'?`<button data-remove-batch="${s.id}">移出批次</button>`:''}${currentView==='history'?`<button data-history-delete="${esc(s.id)}">删除</button>`:`<button data-delete="${s.id}">删除</button>`}</div></td></tr>`;}
 function renderSubmissionTable(rows,data){if(currentView==='unlocked'&&rows.length)return renderUnlockedGroups(rows,data);if(!rows.length)return currentView==='history'?empty('还没有投稿历史','退稿、撤稿，或公布时间已到仍未录用的活动投稿会显示在这里。'):empty('这里暂时空空的','可以新增投稿记录，状态会根据解冻日期自动更新。','submission');const manuscriptNameCount=new Set(rows.map(s=>data.manuscripts.find(m=>m.id===s.manuscriptId)?.title||'未命名')).size,journalNameCount=new Set(rows.map(s=>profileDisplayName(data.journals.find(j=>j.id===s.journalId)))).size;const blocks=new Map();for(const s of rows){const key=s.batchId?`batch:${s.batchId}`:`record:${s.id}`;if(!blocks.has(key))blocks.set(key,{batchId:s.batchId||'',rows:[],sortDate:s.submittedAt});const block=blocks.get(key);block.rows.push(s);if(s.submittedAt>block.sortDate)block.sortDate=s.submittedAt;}const body=[...blocks.values()].sort((a,b)=>b.sortDate.localeCompare(a.sortDate)).map(block=>{const first=block.rows[0],journal=data.isHistoryView?first.journalSnapshot:data.journals.find(j=>j.id===first.journalId),batchTotal=block.batchId?data.submissions.filter(s=>s.batchId===block.batchId).length:0,header=block.batchId?`<tr class="submission-batch-heading"><td colspan="${currentView==='accepted'?8:currentView==='pending'?8:7}"><div class="batch-head"><button type="button" class="batch-toggle" data-batch-toggle="${esc(block.batchId)}" aria-expanded="false"><span class="batch-toggle-icon" aria-hidden="true"></span><span class="batch-toggle-name">${journal?.type==='event'?'活动':'刊物'}：${profileDisplayNameMarkup(journal)}</span>${currentView==='pending'&&isCollectingSubmission(first,journal)?'<span class="pill pending">征稿中</span>':''}<span class="batch-toggle-meta">同一批投稿 · ${fmt(block.sortDate,{year:'numeric',month:'2-digit',day:'2-digit'})} · 共 ${batchTotal} 篇${batchTotal>block.rows.length?` · 本页 ${block.rows.length} 篇`:''}</span></button>${currentView==='pending'?`<span class="batch-actions"><button type="button" class="mini-button accept" data-batch-accept="${esc(block.batchId)}">录用</button><button type="button" class="mini-button" data-batch-reject="${esc(block.batchId)}">退稿</button><button type="button" class="mini-button danger" data-batch-delete="${esc(block.batchId)}">删除</button></span>`:currentView==='accepted'?`<span class="batch-actions"><button type="button" class="mini-button" data-batch-restore="${esc(block.batchId)}">撤回</button></span>`:''}</div></td></tr>`:'';return header+block.rows.map(s=>submissionTableRow(s,data,block.batchId)).join('');}).join('');return`<div class="table-wrap"><table class="data-table"><thead><tr>${currentView==='pending'?'<th>选择</th>':''}<th>稿件${rows.length?` <span class="th-count">${manuscriptNameCount}</span>`:''}</th><th>刊物${rows.length?` <span class="th-count">${journalNameCount}</span>`:''}</th><th>投稿日期</th><th>征稿截止时间</th><th>解冻/公布时间</th>${currentView==='accepted'?'<th>录用时间</th>':''}<th>状态 / 时间</th><th>操作</th></tr></thead><tbody>${body}</tbody></table></div>`;}
-function bindManuscriptCards(data){$$('[data-mark-manuscript]').forEach(b=>b.onclick=()=>toggleManuscriptMark(b.dataset.markManuscript));$$('[data-final-timeline]').forEach(b=>b.onclick=()=>showManuscriptFinalTimeline(b.dataset.finalTimeline));$$('[data-discard-manuscript]').forEach(b=>b.onclick=()=>toggleDiscardedManuscript(b.dataset.discardManuscript));$$('[data-manuscript-post]').forEach(b=>b.onclick=()=>openModal(null,{manuscriptId:b.dataset.manuscriptPost}));$$('[data-manuscript-submissions]').forEach(b=>b.onclick=()=>showManuscriptSubmissions(b.dataset.manuscriptSubmissions));$$('[data-edit-manuscript]').forEach(b=>b.onclick=()=>openManuscriptModal(b.dataset.editManuscript));$$('[data-delete-manuscript]').forEach(b=>b.onclick=()=>deleteManuscript(b.dataset.deleteManuscript));}
+function bindManuscriptCards(data){$$('[data-manuscript-link]').forEach(b=>b.onclick=()=>linkMarkdownFile(b.dataset.manuscriptLink,'manuscripts'));$$('[data-manuscript-preview]').forEach(b=>b.onclick=()=>previewMarkdownFile(b.dataset.manuscriptPreview,'manuscripts'));$$('[data-mark-manuscript]').forEach(b=>b.onclick=()=>toggleManuscriptMark(b.dataset.markManuscript));$$('[data-final-timeline]').forEach(b=>b.onclick=()=>showManuscriptFinalTimeline(b.dataset.finalTimeline));$$('[data-discard-manuscript]').forEach(b=>b.onclick=()=>toggleDiscardedManuscript(b.dataset.discardManuscript));$$('[data-manuscript-post]').forEach(b=>b.onclick=()=>openModal(null,{manuscriptId:b.dataset.manuscriptPost}));$$('[data-manuscript-submissions]').forEach(b=>b.onclick=()=>showManuscriptSubmissions(b.dataset.manuscriptSubmissions));$$('[data-edit-manuscript]').forEach(b=>b.onclick=()=>openManuscriptModal(b.dataset.editManuscript));$$('[data-delete-manuscript]').forEach(b=>b.onclick=()=>deleteManuscript(b.dataset.deleteManuscript));}
 function bindManuscriptFilters(data){const categoryList=$('#manuscript-category-list'),statusList=$('#manuscript-status-list'),cards=$('#manuscript-cards');if(!categoryList||!statusList||!cards)return;const refresh=()=>{categoryList.innerHTML=manuscriptCategoryMarkup(data.manuscripts,selectedManuscriptCategory);statusList.innerHTML=manuscriptStatusMarkup(manuscriptsInCategory(data),data,selectedManuscriptStatus);cards.innerHTML=manuscriptCardsMarkup(data,selectedManuscriptCategory,selectedManuscriptStatus,selectedManuscriptSearch);bindManuscriptCards(data);bindDataActions(cards);bindEventMasonry();};const search=$('#manuscript-search');if(search)search.oninput=()=>{selectedManuscriptSearch=search.value;cards.innerHTML=manuscriptCardsMarkup(data,selectedManuscriptCategory,selectedManuscriptStatus,selectedManuscriptSearch);bindManuscriptCards(data);bindDataActions(cards);bindEventMasonry();};categoryList.onclick=e=>{const chip=e.target.closest('[data-select-manuscript-category]');if(!chip)return;selectedManuscriptCategory=chip.dataset.selectManuscriptCategory;refresh();};statusList.onclick=e=>{const chip=e.target.closest('[data-select-manuscript-status]');if(!chip)return;selectedManuscriptStatus=chip.dataset.selectManuscriptStatus;refresh();};}
 function handlePublicationCardAction(e){const button=e.target.closest('[data-pub-post],[data-target-submissions],[data-pub-edit],[data-pub-archive],[data-pub-restore],[data-pub-delete]');if(!button)return;if(button.hasAttribute('data-pub-post'))openModal(null,{journalId:button.dataset.pubPost,noManuscriptPreset:true});else if(button.hasAttribute('data-target-submissions'))showTargetSubmissions(button.dataset.targetSubmissions);else if(button.hasAttribute('data-pub-edit'))openJournalModal(button.dataset.pubEdit);else if(button.hasAttribute('data-pub-archive'))archiveJournal(button.dataset.pubArchive,true);else if(button.hasAttribute('data-pub-restore'))archiveJournal(button.dataset.pubRestore,false);else deleteEntity('journals',button.dataset.pubDelete,'刊物');}
 function bindPublicationCards(data){const chipList=$('#journal-chip-list'),detail=$('#selected-journal-detail');if(!detail)return;const filteredPublications=()=>{const inProgressIds=new Set(data.submissions.filter(s=>statusOf(s)==='PENDING'&&!isHistoryRecord(s,data)).map(s=>s.journalId));return data.journals.filter(j=>j.type!=='event'&&(!journalInProgressOnly||inProgressIds.has(j.id))&&(!journalAcceptedOnly||data.submissions.some(item=>item.journalId===j.id&&statusOf(item)==='ACCEPTED')));};$$('[data-pub-order]',detail).forEach(b=>b.onclick=e=>{e.stopPropagation();movePublicationCategory(b.dataset.pubOrder,Number(b.dataset.direction));});detail.onclick=e=>{const mark=e.target.closest('[data-mark-journal],[data-mark-journal-group]');if(mark){e.stopPropagation();toggleJournalMark(mark.dataset.markJournal||mark.dataset.markJournalGroup,Boolean(mark.dataset.markJournalGroup));return;}const summary=e.target.closest('[data-select-group]');if(summary&&!journalSortMode){setSelectedJournalName(summary.dataset.selectGroup);const groups=groupPublications(filteredPublications());chipList.innerHTML=journalDirectoryMarkup(groups,selectedJournalName,data);detail.innerHTML=journalContentMarkup(groups.filter(group=>group.key===selectedJournalName),data);bindPublicationCards(data);return;}const addPublication=e.target.closest('[data-add-publication-name]');if(addPublication){openJournalModal(null,'publication',{name:addPublication.dataset.addPublicationName});return;}if(e.target.closest('[data-show-all-journals]')){setSelectedJournalName(null);const groups=groupPublications(filteredPublications());chipList.innerHTML=journalDirectoryMarkup(groups,null,data);detail.innerHTML=journalContentMarkup(groups,data);bindPublicationCards(data);return;}handlePublicationCardAction(e);};}
@@ -165,7 +165,7 @@ async function deleteBatch(batchId){const records=(await all('submissions')).fil
 async function changeStatus(id,status){const data=await all('submissions'),s=data.find(x=>x.id===id);if(!s)return;s.status=status;if(status==='UNLOCKED')s.manuallyUnlockedAt=today();if(status==='ACCEPTED')s.acceptedAt=today();if(status==='REJECTED')s.rejectedAt=today();await put('submissions',s);toast(status==='ACCEPTED'?'已记录录用，恭喜！':status==='UNLOCKED'?'已解冻，记录已移至已解冻':'已更新投稿状态');render();}
 function confirmDeletion({heading='确认删除',copy='',hint='',expected='确认'}={}){const backdrop=$('#delete-confirm-backdrop'),form=$('#delete-confirm-form'),input=$('#delete-confirm-input'),submit=$('#delete-confirm-submit');$('#delete-confirm-title-heading').textContent=heading;const copyEl=$('#delete-confirm-copy');if(copyEl)copyEl.textContent=copy;$('#delete-confirm-name').textContent=hint;input.value='';submit.disabled=true;backdrop.hidden=false;input.focus();return new Promise(resolve=>{let finished=false;const finish=confirmed=>{if(finished)return;finished=true;backdrop.hidden=true;if(resolveDeleteConfirmation===finish)resolveDeleteConfirmation=null;resolve(confirmed);};resolveDeleteConfirmation=finish;input.oninput=()=>{submit.disabled=input.value.trim()!==expected;};form.onsubmit=event=>{event.preventDefault();if(input.value.trim()===expected)finish(true);};$('#delete-confirm-cancel').onclick=$('#delete-confirm-close').onclick=()=>finish(false);backdrop.onclick=event=>{if(event.target===backdrop)finish(false);};});}
 function confirmManuscriptDeletion(title){return confirmDeletion({heading:'确认删除稿件',copy:'删除后无法恢复。请输入完整作品名称以确认：',hint:title,expected:title});}
-async function deleteManuscript(id){const data=await dataset(),manuscript=data.manuscripts.find(item=>item.id===id);if(!manuscript)return;if(data.submissions.some(item=>item.manuscriptId===id)){toast('该稿件还有投稿记录，暂时不能删除');return;}if(!await confirmManuscriptDeletion(manuscript.title))return;await remove('manuscripts',id);toast('稿件已删除');render();}
+async function deleteManuscript(id){const data=await dataset(),manuscript=data.manuscripts.find(item=>item.id===id);if(!manuscript)return;if(data.submissions.some(item=>item.manuscriptId===id)){toast('该稿件还有投稿记录，暂时不能删除');return;}if(!await confirmManuscriptDeletion(manuscript.title))return;await remove('manuscripts',id);await removeMarkdownHandle(id,'manuscripts');toast('稿件已删除');render();}
 async function restoreSubmission(id){const submissions=await all('submissions'),record=submissions.find(s=>s.id===id);if(!record)return;record.status='PENDING';record.manuallyUnlockedAt='';record.acceptedAt=null;record.rejectedAt='';record.withdrawnAt='';await put('submissions',record);toast(statusOf(record)==='PENDING'?'已撤回，放回投稿中':'已撤回；原解冻日期已过，放入已解冻');render();}
 async function deleteSubmission(id){const data=await dataset(),record=data.submissions.find(s=>s.id===id);if(!record)return;const manuscript=data.manuscripts.find(m=>m.id===record.manuscriptId),journal=data.journals.find(j=>j.id===record.journalId);const confirmed=await confirmDeletion({heading:'确认删除投稿记录',copy:`将删除「${manuscript?.title||'未命名稿件'}」投给「${journal?profileDisplayName(journal):'未知刊物'}」的这条记录，删除后无法恢复。请输入「确认」两个字以继续：`,hint:'确认',expected:'确认'});if(!confirmed)return false;await remove('submissions',id);toast('投稿记录已删除');render();return true;}
 async function removeSubmissionFromBatch(id){const submissions=await all('submissions'),submission=submissions.find(item=>item.id===id);if(!submission?.batchId)return;const group=submissions.filter(item=>item.batchId===submission.batchId),remaining=group.filter(item=>item.id!==id);submission.batchId='';await put('submissions',submission);if(remaining.length===1){remaining[0].batchId='';await put('submissions',remaining[0]);}toast(remaining.length<=1?'已恢复为单条投稿':'稿件已移出该批次');render();}
@@ -238,7 +238,7 @@ function scheduleTemporaryMemoSave(){if(temporaryMemoSaveTimer)clearTimeout(temp
 function bindTemporaryMemo(){const toggle=$('#toggle-temporary-memo'),card=$('#temporary-memo-card'),close=$('#close-temporary-memo'),text=$('#temporary-memo-text'),updated=$('#temporary-memo-updated'),formatTime=value=>{const date=new Date(value);return Number.isNaN(date.getTime())?'—':new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).format(date);},showEditedTime=value=>{updated.textContent=`上次编辑时间：${value?formatTime(value):'—'}`;};text.value=temporaryMemo.text;showEditedTime(temporaryMemo.updatedAt);const setOpen=open=>{card.hidden=!open;toggle.setAttribute('aria-expanded',String(open));if(open)text.focus();};const closeAndSave=()=>{setOpen(false);flushTemporaryMemo().catch(()=>{});};toggle.onclick=()=>{if(card.hidden){text.value=temporaryMemo.text;showEditedTime(temporaryMemo.updatedAt);}setOpen(card.hidden);};close.onclick=closeAndSave;text.addEventListener('input',()=>{temporaryMemo={text:text.value,updatedAt:new Date().toISOString()};showEditedTime(temporaryMemo.updatedAt);scheduleTemporaryMemoSave();});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!card.hidden)closeAndSave();});document.addEventListener('click',event=>{if(!card.hidden&&!card.contains(event.target)&&!toggle.contains(event.target))closeAndSave();});}
 function renderAuthorMotto(){const button=$('#author-mode-button'),motto=$('#topbar-motto');if(button)button.textContent=authorName;if(motto)motto.textContent=authorMottos.length?authorMottos[authorMottoIndex%authorMottos.length]:'长按右上角称呼添加格言';}
 function bindAuthorMotto(){const button=$('#author-mode-button'),backdrop=$('#author-settings-backdrop'),form=$('#author-settings-form'),close=()=>{backdrop.hidden=true;};let holdTimer=null,longPressed=false;const openSettings=()=>{form.elements.authorName.value=authorName;form.elements.mottos.value=authorMottos.join('\n');backdrop.hidden=false;form.elements.authorName.focus();};button.addEventListener('pointerdown',()=>{longPressed=false;clearTimeout(holdTimer);holdTimer=setTimeout(()=>{longPressed=true;openSettings();},560);});const clearHold=()=>{clearTimeout(holdTimer);holdTimer=null;};button.addEventListener('pointerup',clearHold);button.addEventListener('pointerleave',clearHold);button.addEventListener('pointercancel',()=>{clearHold();longPressed=false;});button.addEventListener('contextmenu',event=>event.preventDefault());button.addEventListener('click',event=>{if(longPressed){event.preventDefault();longPressed=false;return;}if(authorMottos.length){authorMottoIndex=(authorMottoIndex+1)%authorMottos.length;renderAuthorMotto();}});$('#author-settings-close').onclick=$('#author-settings-cancel').onclick=close;backdrop.addEventListener('click',event=>{if(event.target===backdrop)close();});form.onsubmit=async event=>{event.preventDefault();const previousName=authorName,previousMottos=authorMottos;authorName=form.elements.authorName.value.trim()||'作者';authorMottos=form.elements.mottos.value.split(/\r?\n/).map(value=>value.trim()).filter(Boolean);authorMottoIndex=0;renderAuthorMotto();try{await persistCurrentData();close();await render();toast('称呼与格言已保存');}catch{authorName=previousName;authorMottos=previousMottos;renderAuthorMotto();toast('保存失败，请检查数据文件夹后重试');}};renderAuthorMotto();}
-function setup(){bindTodayWriting();bindProfileTimelineControls();bindJournalEmailCopy();bindFormDrafts();bindSubmissionCalendar();bindActivityTooltip();bindAuthorMotto();if(!window.ImwriterDesktop){const favicon=document.createElement('link');favicon.rel='icon';favicon.type='image/png';favicon.href='assets/Imwriter-dmg.png';document.head.append(favicon);}if(window.ImwriterDesktop){document.body.classList.add('desktop-app');const syncFullScreen=value=>document.body.classList.toggle('desktop-fullscreen',Boolean(value));window.ImwriterDesktop.isFullScreen().then(syncFullScreen).catch(()=>{});window.ImwriterDesktop.onFullScreenChange(syncFullScreen);}const sidebarToggle=$('#toggle-sidebar');if(sidebarToggle)sidebarToggle.onclick=()=>{const collapsed=document.querySelector('.app-shell').classList.toggle('sidebar-collapsed');sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'展开侧边栏':'收起侧边栏');sidebarToggle.title=collapsed?'展开侧边栏':'收起侧边栏';sidebarToggle.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M7.5 3v14M${collapsed?'9':'13'} 7.5l2.5 2.5-2.5 2.5"/></svg>`;};const date=new Date();$('#today-label').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(date);$$('.nav-item').forEach(b=>b.onclick=()=>go(b.dataset.view));$('#new-submission').onclick=()=>openModal();$('#modal-close').onclick=$('#modal-cancel').onclick=()=>$('#modal-backdrop').hidden=true;$('#profile-info-close').onclick=handleProfileInfoClose;$('#profile-info-done').onclick=handleProfileInfoDone;$('#recommendation-dialog-close').onclick=$('#recommendation-dialog-done').onclick=()=>$('#recommendation-dialog-backdrop').hidden=true;document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(resolveDeleteConfirmation){resolveDeleteConfirmation(false);return;}const visible=$$('.modal-backdrop').filter(backdrop=>!backdrop.hidden);if(visible.length)visible[visible.length-1].hidden=true;});$('#recommendation-dialog-backdrop').addEventListener('click',e=>{if(e.target.id==='recommendation-dialog-backdrop')e.currentTarget.hidden=true;});$('#profile-info-backdrop').addEventListener('click',e=>{if(e.target.id==='profile-info-backdrop'){profileInfoReturnState=null;$('#profile-info-done').textContent='关闭';e.currentTarget.hidden=true;}});$('#manuscript-modal-close').onclick=$('#manuscript-modal-cancel').onclick=()=>$('#manuscript-modal-backdrop').hidden=true;$('#manuscript-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='manuscript-modal-backdrop')e.currentTarget.hidden=true;});$('#manuscript-form').onsubmit=async e=>{e.preventDefault();if(editingWritingDraft){await saveWritingDraft(e.currentTarget);return;}const f=e.currentTarget,id=f.elements.id.value||uid(),existing=id?(await all('manuscripts')).find(m=>m.id===id):null;const initialChanged=Boolean(existing&&(existing.completedAt||'')!==f.elements.completedAt.value);const wordCountChanged=Boolean(existing&&String(existing.wordCount??'')!==String(f.elements.wordCount.value));if(initialChanged&&!await confirmTimelineReset())return;await put('manuscripts',{id,title:f.elements.title.value.trim(),genre:f.elements.genre.value.trim(),wordCount:f.elements.wordCount.value?Number(f.elements.wordCount.value):'',...manuscriptWordHistoryFields(existing,f.elements.wordCount.value),completedAt:f.elements.completedAt.value||'',...manuscriptFinalFields(existing,f.elements.completedAt.value,f.elements.latestFinalAt.value,initialChanged,wordCountChanged,f.elements.wordCount.value),notes:f.elements.notes.value.trim(),createdAt:existing?.createdAt||new Date().toISOString(),marked:Boolean(existing?.marked),writing:f.elements.writing.checked,writingTrackedFromCreation:existing?Boolean(existing.writingTrackedFromCreation):true,discarded:Boolean(existing?.discarded),dismissedJournalIds:existing?.dismissedJournalIds||[]});$('#manuscript-modal-backdrop').hidden=true;toast(existing?'稿件资料已更新':'稿件已添加');render();};$('#journal-modal-close').onclick=$('#journal-modal-cancel').onclick=()=>$('#journal-modal-backdrop').hidden=true;$('#journal-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='journal-modal-backdrop')e.currentTarget.hidden=true;});$('#journal-form').elements.type.addEventListener('change',e=>{const isEvent=e.target.value==='event';$('#journal-section-field').hidden=isEvent;$('#submission-deadline-field').hidden=!isEvent;$('#event-time-field').hidden=!isEvent;if(isEvent)e.target.form.elements.section.value='';});$('#journal-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,minWords=f.elements.suggestedMinWords.value,maxWords=f.elements.suggestedMaxWords.value;if(minWords!==''&&maxWords!==''&&Number(minWords)>Number(maxWords)){toast('建议最小字数不能大于建议最大字数');return;}const id=f.elements.id.value||uid(),journals=await all('journals'),existing=id?journals.find(x=>x.id===id):null,type=f.elements.type.value,name=f.elements.name.value.trim(),duplicateName=type==='publication'&&journals.some(x=>x.type==='publication'&&x.id!==existing?.id&&(x.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase()&&(x.category||'')===f.elements.category.value&&(x.section||'').trim()===f.elements.section.value.trim());if(duplicateName){toast('已有相同名称、分类和栏目的刊物资料，不能重复添加');return;}const sortOrder=existing?.type===type?existing.sortOrder:type==='event'?await nextActivitySortOrder():undefined;await put('journals',{id,type,name,category:f.elements.category.value,section:type==='event'?'':f.elements.section.value.trim(),sortOrder,suggestedMinWords:f.elements.suggestedMinWords.value?Number(f.elements.suggestedMinWords.value):'',suggestedMaxWords:f.elements.suggestedMaxWords.value?Number(f.elements.suggestedMaxWords.value):'',archived:existing?.archived||false,marked:existing?Boolean(existing.marked):false,submissionDeadline:f.elements.type.value==='event'?f.elements.submissionDeadline.value:'',freezeDays:f.elements.freezeDays.value?Number(f.elements.freezeDays.value):'',eventDateTime:f.elements.type.value==='event'?f.elements.eventDateTime.value:'',method:f.elements.method.value,email:f.elements.email.value.trim(),url:f.elements.url.value.trim(),notes:f.elements.notes.value.trim(),createdAt:existing?.createdAt||today()});$('#journal-modal-backdrop').hidden=true;toast(existing?'资料已更新':'资料已添加');render();};$('#modal-backdrop').addEventListener('click',e=>{if(e.target.id==='modal-backdrop')e.currentTarget.hidden=true;});const form=$('#submission-form');form.elements.manuscriptId.addEventListener('change',()=>syncManuscriptIdNote(true));form.elements.journalId.addEventListener('change',()=>{const option=form.elements.journalId.selectedOptions[0];form.elements.freezeDays.value=option.dataset.days||'';form.elements.method.value=option.dataset.method||'';syncSubmissionTargetMode();});form.elements.submittedAt.addEventListener('change',recalcDate);form.elements.freezeDays.addEventListener('input',recalcDate);$('#batch-manuscript-options').addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){const checked=[...$('#batch-manuscript-options').querySelectorAll('input:checked')];if(checked.length)form.elements.manuscriptId.value=checked[0].value;syncManuscriptIdNote(true);}});$('#batch-target-close').onclick=$('#batch-target-cancel').onclick=()=>$('#batch-target-backdrop').hidden=true;$('#batch-target-backdrop').addEventListener('click',e=>{if(e.target.id==='batch-target-backdrop')e.currentTarget.hidden=true;});$('#batch-target-confirm').onclick=async()=>{const targetId=$('#batch-target-select').value,existingBatchId=$('#batch-existing-select').value,records=(await all('submissions')).filter(item=>selectedSubmissionIdsForBatch.includes(item.id));if(!records.length||records.some(item=>item.journalId!==targetId)){toast('只能将同一刊物或活动的投稿归为一批');return;}if(!existingBatchId&&records.length<2){toast('新建批次至少需要选择两条投稿；也可以加入已有批次');return;}const batchId=existingBatchId||uid();for(const record of records){record.batchId=batchId;await put('submissions',record);}$('#batch-target-backdrop').hidden=true;toast(existingBatchId?`已将 ${records.length} 篇稿件加入原有批次`:`已将 ${records.length} 篇稿件归为同一批`);render();};form.onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,existingId=f.elements.id.value,submittedAt=f.elements.submittedAt.value,freezeDays=f.elements.freezeDays.value?Number(f.elements.freezeDays.value):null,selectedJournal=f.elements.journalId.selectedOptions[0],targetType=selectedJournal.dataset.type==='event'?'EVENT':'FREEZE',batchMode=!existingId,selectedManuscriptIds=batchMode?[...$('#batch-manuscript-options').querySelectorAll('input:checked')].map(input=>input.value):[f.elements.manuscriptId.value];if(!selectedManuscriptIds.length){toast('请至少选择一篇稿件');return;}const unlockedAt=f.elements.unlockedAt.value||(freezeDays!=null?(()=>{const d=new Date(`${submittedAt}T00:00:00`);d.setDate(d.getDate()+freezeDays);return dateString(d)})():'');const currentData=await dataset(),previous=existingId?(editingHistoryId?currentData.submissionHistory:currentData.submissions).find(s=>s.id===existingId):null,duplicates=selectedManuscriptIds.map(id=>currentData.manuscripts.find(item=>item.id===id)).filter(manuscript=>manuscript&&currentData.submissions.some(s=>s.id!==previous?.id&&s.manuscriptId===manuscript.id&&s.journalId===selectedJournal.value&&statusOf(s)==='PENDING'&&!isHistoryRecord(s,currentData))),batchId=!previous&&selectedManuscriptIds.length>1?uid():previous?.journalId===selectedJournal.value?(previous.batchId||''):'';if(!editingHistoryId&&duplicates.length){await showSubmissionWarning(
+function setup(){bindWordPreview();bindWordTemplateEditor();bindMarkdownPreview();bindTodayWriting();bindProfileTimelineControls();bindJournalEmailCopy();bindFormDrafts();bindSubmissionCalendar();bindActivityTooltip();bindAuthorMotto();if(!window.ImwriterDesktop){const favicon=document.createElement('link');favicon.rel='icon';favicon.type='image/png';favicon.href='assets/Imwriter-dmg.png';document.head.append(favicon);}if(window.ImwriterDesktop){document.body.classList.add('desktop-app');const syncFullScreen=value=>document.body.classList.toggle('desktop-fullscreen',Boolean(value));window.ImwriterDesktop.isFullScreen().then(syncFullScreen).catch(()=>{});window.ImwriterDesktop.onFullScreenChange(syncFullScreen);}const sidebarToggle=$('#toggle-sidebar');if(sidebarToggle)sidebarToggle.onclick=()=>{const collapsed=document.querySelector('.app-shell').classList.toggle('sidebar-collapsed');sidebarToggle.setAttribute('aria-expanded',String(!collapsed));sidebarToggle.setAttribute('aria-label',collapsed?'展开侧边栏':'收起侧边栏');sidebarToggle.title=collapsed?'展开侧边栏':'收起侧边栏';sidebarToggle.innerHTML=`<svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2.5" y="3" width="15" height="14" rx="2"/><path d="M7.5 3v14M${collapsed?'9':'13'} 7.5l2.5 2.5-2.5 2.5"/></svg>`;};const date=new Date();$('#today-label').textContent=new Intl.DateTimeFormat('zh-CN',{year:'numeric',month:'long',day:'numeric',weekday:'short'}).format(date);$$('.nav-item').forEach(b=>b.onclick=()=>go(b.dataset.view));$('#new-submission').onclick=()=>openModal();$('#modal-close').onclick=$('#modal-cancel').onclick=()=>$('#modal-backdrop').hidden=true;$('#profile-info-close').onclick=handleProfileInfoClose;$('#profile-info-done').onclick=handleProfileInfoDone;$('#recommendation-dialog-close').onclick=$('#recommendation-dialog-done').onclick=()=>$('#recommendation-dialog-backdrop').hidden=true;document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(resolveDeleteConfirmation){resolveDeleteConfirmation(false);return;}const visible=$$('.modal-backdrop').filter(backdrop=>!backdrop.hidden);if(visible.length)visible[visible.length-1].hidden=true;});$('#recommendation-dialog-backdrop').addEventListener('click',e=>{if(e.target.id==='recommendation-dialog-backdrop')e.currentTarget.hidden=true;});$('#profile-info-backdrop').addEventListener('click',e=>{if(e.target.id==='profile-info-backdrop'){profileInfoReturnState=null;$('#profile-info-done').textContent='关闭';e.currentTarget.hidden=true;}});$('#manuscript-modal-close').onclick=$('#manuscript-modal-cancel').onclick=()=>$('#manuscript-modal-backdrop').hidden=true;$('#manuscript-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='manuscript-modal-backdrop')e.currentTarget.hidden=true;});$('#manuscript-form').onsubmit=async e=>{e.preventDefault();if(editingWritingDraft){await saveWritingDraft(e.currentTarget);return;}const f=e.currentTarget,id=f.elements.id.value||uid(),existing=id?(await all('manuscripts')).find(m=>m.id===id):null;const initialChanged=Boolean(existing&&(existing.completedAt||'')!==f.elements.completedAt.value);const wordCountChanged=Boolean(existing&&String(existing.wordCount??'')!==String(f.elements.wordCount.value));if(initialChanged&&!await confirmTimelineReset())return;await put('manuscripts',{...existing,id,title:f.elements.title.value.trim(),genre:f.elements.genre.value.trim(),wordCount:f.elements.wordCount.value?Number(f.elements.wordCount.value):'',...manuscriptWordHistoryFields(existing,f.elements.wordCount.value),completedAt:f.elements.completedAt.value||'',...manuscriptFinalFields(existing,f.elements.completedAt.value,f.elements.latestFinalAt.value,initialChanged,wordCountChanged,f.elements.wordCount.value),notes:f.elements.notes.value.trim(),createdAt:existing?.createdAt||new Date().toISOString(),marked:Boolean(existing?.marked),writing:f.elements.writing.checked,writingTrackedFromCreation:existing?Boolean(existing.writingTrackedFromCreation):true,discarded:Boolean(existing?.discarded),dismissedJournalIds:existing?.dismissedJournalIds||[]});$('#manuscript-modal-backdrop').hidden=true;toast(existing?'稿件资料已更新':'稿件已添加');render();};$('#journal-modal-close').onclick=$('#journal-modal-cancel').onclick=()=>$('#journal-modal-backdrop').hidden=true;$('#journal-modal-backdrop').addEventListener('click',e=>{if(e.target.id==='journal-modal-backdrop')e.currentTarget.hidden=true;});$('#journal-form').elements.type.addEventListener('change',e=>{const isEvent=e.target.value==='event';$('#journal-section-field').hidden=isEvent;$('#submission-deadline-field').hidden=!isEvent;$('#event-time-field').hidden=!isEvent;if(isEvent)e.target.form.elements.section.value='';});$('#journal-form').onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,minWords=f.elements.suggestedMinWords.value,maxWords=f.elements.suggestedMaxWords.value;if(minWords!==''&&maxWords!==''&&Number(minWords)>Number(maxWords)){toast('建议最小字数不能大于建议最大字数');return;}const id=f.elements.id.value||uid(),journals=await all('journals'),existing=id?journals.find(x=>x.id===id):null,type=f.elements.type.value,name=f.elements.name.value.trim(),duplicateName=type==='publication'&&journals.some(x=>x.type==='publication'&&x.id!==existing?.id&&(x.name||'').trim().toLocaleLowerCase()===name.toLocaleLowerCase()&&(x.category||'')===f.elements.category.value&&(x.section||'').trim()===f.elements.section.value.trim());if(duplicateName){toast('已有相同名称、分类和栏目的刊物资料，不能重复添加');return;}const sortOrder=existing?.type===type?existing.sortOrder:type==='event'?await nextActivitySortOrder():undefined;await put('journals',{id,type,name,category:f.elements.category.value,section:type==='event'?'':f.elements.section.value.trim(),sortOrder,suggestedMinWords:f.elements.suggestedMinWords.value?Number(f.elements.suggestedMinWords.value):'',suggestedMaxWords:f.elements.suggestedMaxWords.value?Number(f.elements.suggestedMaxWords.value):'',archived:existing?.archived||false,marked:existing?Boolean(existing.marked):false,submissionDeadline:f.elements.type.value==='event'?f.elements.submissionDeadline.value:'',freezeDays:f.elements.freezeDays.value?Number(f.elements.freezeDays.value):'',eventDateTime:f.elements.type.value==='event'?f.elements.eventDateTime.value:'',method:f.elements.method.value,email:f.elements.email.value.trim(),url:f.elements.url.value.trim(),notes:f.elements.notes.value.trim(),createdAt:existing?.createdAt||today()});$('#journal-modal-backdrop').hidden=true;toast(existing?'资料已更新':'资料已添加');render();};$('#modal-backdrop').addEventListener('click',e=>{if(e.target.id==='modal-backdrop')e.currentTarget.hidden=true;});const form=$('#submission-form');form.elements.manuscriptId.addEventListener('change',()=>syncManuscriptIdNote(true));form.elements.journalId.addEventListener('change',()=>{const option=form.elements.journalId.selectedOptions[0];form.elements.freezeDays.value=option.dataset.days||'';form.elements.method.value=option.dataset.method||'';syncSubmissionTargetMode();});form.elements.submittedAt.addEventListener('change',recalcDate);form.elements.freezeDays.addEventListener('input',recalcDate);$('#batch-manuscript-options').addEventListener('change',e=>{if(e.target.matches('input[type=checkbox]')){const checked=[...$('#batch-manuscript-options').querySelectorAll('input:checked')];if(checked.length)form.elements.manuscriptId.value=checked[0].value;syncManuscriptIdNote(true);}});$('#batch-target-close').onclick=$('#batch-target-cancel').onclick=()=>$('#batch-target-backdrop').hidden=true;$('#batch-target-backdrop').addEventListener('click',e=>{if(e.target.id==='batch-target-backdrop')e.currentTarget.hidden=true;});$('#batch-target-confirm').onclick=async()=>{const targetId=$('#batch-target-select').value,existingBatchId=$('#batch-existing-select').value,records=(await all('submissions')).filter(item=>selectedSubmissionIdsForBatch.includes(item.id));if(!records.length||records.some(item=>item.journalId!==targetId)){toast('只能将同一刊物或活动的投稿归为一批');return;}if(!existingBatchId&&records.length<2){toast('新建批次至少需要选择两条投稿；也可以加入已有批次');return;}const batchId=existingBatchId||uid();for(const record of records){record.batchId=batchId;await put('submissions',record);}$('#batch-target-backdrop').hidden=true;toast(existingBatchId?`已将 ${records.length} 篇稿件加入原有批次`:`已将 ${records.length} 篇稿件归为同一批`);render();};form.onsubmit=async e=>{e.preventDefault();const f=e.currentTarget,existingId=f.elements.id.value,submittedAt=f.elements.submittedAt.value,freezeDays=f.elements.freezeDays.value?Number(f.elements.freezeDays.value):null,selectedJournal=f.elements.journalId.selectedOptions[0],targetType=selectedJournal.dataset.type==='event'?'EVENT':'FREEZE',batchMode=!existingId,selectedManuscriptIds=batchMode?[...$('#batch-manuscript-options').querySelectorAll('input:checked')].map(input=>input.value):[f.elements.manuscriptId.value];if(!selectedManuscriptIds.length){toast('请至少选择一篇稿件');return;}const unlockedAt=f.elements.unlockedAt.value||(freezeDays!=null?(()=>{const d=new Date(`${submittedAt}T00:00:00`);d.setDate(d.getDate()+freezeDays);return dateString(d)})():'');const currentData=await dataset(),previous=existingId?(editingHistoryId?currentData.submissionHistory:currentData.submissions).find(s=>s.id===existingId):null,duplicates=selectedManuscriptIds.map(id=>currentData.manuscripts.find(item=>item.id===id)).filter(manuscript=>manuscript&&currentData.submissions.some(s=>s.id!==previous?.id&&s.manuscriptId===manuscript.id&&s.journalId===selectedJournal.value&&statusOf(s)==='PENDING'&&!isHistoryRecord(s,currentData))),batchId=!previous&&selectedManuscriptIds.length>1?uid():previous?.journalId===selectedJournal.value?(previous.batchId||''):'';if(!editingHistoryId&&duplicates.length){await showSubmissionWarning(
   '已有在投记录',
   duplicates.map(item=>`「${item.title}」`).join('、')+' 已在该刊物投稿中，请更新原记录。',
   false
@@ -1076,14 +1076,264 @@ function writingHeatmapMarkup(manuscripts) {
   </section>`;
 }
 
-function settingsPageMarkup(settings) {
-  return heading('其他配置', '保存系统的个人配置。') + `<section class="panel settings-panel">
-    <h2>邮件通知配置</h2><p class="panel-note">保存通知地址，供后续邮件功能使用。</p>
-    <form id="app-settings-form"><div class="form-grid">
-      <label class="field full"><span>通知收件邮箱</span><input type="email" name="notificationEmail" value="${esc(settings.notificationEmail || '')}" placeholder="填写接收通知的邮箱"></label>
-      <label class="field full"><span>配置备注</span><textarea name="notes" rows="3" placeholder="可选">${esc(settings.notes || '')}</textarea></label>
-    </div><div class="modal-actions"><button type="submit" class="button button-primary">保存配置</button></div></form>
+let sessionMailPassword = '';
+
+let editingWordTemplateId = null;
+
+function getWordTemplates(settings = {}) {
+  return Array.isArray(settings?.wordTemplates) && settings.wordTemplates.length
+    ? settings.wordTemplates : [ImwriterMarkdown.defaultTemplate()];
+}
+
+function getDefaultWordTemplateId(templates, settings = {}) {
+  return templates.some(item => item.id === settings?.defaultWordTemplateId)
+    ? settings.defaultWordTemplateId : templates[0].id;
+}
+
+function wordTemplateListMarkup(settings) {
+  const templates = getWordTemplates(settings);
+  const defaultId = getDefaultWordTemplateId(templates, settings);
+  return `<label class="field word-default-field"><span>默认导出模板</span>
+    <select id="word-default-template">${templates.map(item => `<option value="${esc(item.id)}"${item.id === defaultId ? ' selected' : ''}>${esc(item.name)}</option>`).join('')}</select></label>
+    <div class="word-template-list">${templates.map(item => {
+      const titleSize = ImwriterMarkdown.fontSizes.find(size => size[1] === item.titleSize)?.[0] || item.titleSize + ' 磅';
+      const bodySize = ImwriterMarkdown.fontSizes.find(size => size[1] === item.bodySize)?.[0] || item.bodySize + ' 磅';
+      const align = { left: '左对齐', center: '居中', right: '右对齐' }[item.titleAlign] || '居中';
+      return `<article class="word-template-item"><div><strong>${esc(item.name)}</strong>
+        <small>标题 ${esc(item.titleFont)} · ${esc(titleSize)}${item.titleBold ? ' · 加粗' : ''} · ${align}</small>
+        <small>正文 ${esc(item.bodyFont)} · ${esc(bodySize)} · 段首空 ${item.firstLine} 字 · ${item.lineSpacing} 倍行距</small>
+        ${item.authorName ? `<small>作者 ${esc(item.authorName)}</small>` : ''}
+        ${item.endingInfo ? '<small>包含末尾信息</small>' : ''}</div>
+        <div class="word-template-actions"><button type="button" class="mini-button" data-word-edit="${esc(item.id)}">修改</button>
+        <button type="button" class="mini-button danger" data-word-delete="${esc(item.id)}"${templates.length === 1 ? ' disabled' : ''}>删除</button></div></article>`;
+    }).join('')}</div>`;
+}
+
+function wordTemplatesMarkup(settings) {
+  return `<section class="panel settings-panel word-templates-panel" id="word-templates-panel">
+    <div class="section-head"><div><h2>Word 模板</h2><p class="panel-note">配置生成 Word 时的标题和正文格式。</p></div>
+    <button type="button" class="button button-quiet" id="word-template-add">新增模板</button></div>
+    <div id="word-template-list-content">${wordTemplateListMarkup(settings)}</div>
   </section>`;
+}
+
+function refreshWordTemplateList() {
+  const content = $('#word-template-list-content');
+  if (content) content.innerHTML = wordTemplateListMarkup(dataStore.appSettings || {});
+}
+
+async function saveWordTemplates(templates, defaultId) {
+  dataStore.appSettings = { ...dataStore.appSettings, wordTemplates: templates, defaultWordTemplateId: defaultId };
+  await persistCurrentData();
+  refreshWordTemplateList();
+}
+
+function openWordTemplateEditor(id = null) {
+  const templates = getWordTemplates(dataStore.appSettings);
+  const template = { ...ImwriterMarkdown.defaultTemplate(), ...templates.find(item => item.id === id) };
+  editingWordTemplateId = id;
+  const form = $('#word-template-form');
+  form.reset();
+  const options = ImwriterMarkdown.fontSizes.map(([label, size]) => `<option value="${size}">${label}（${size} 磅）</option>`).join('');
+  form.elements.titleSize.innerHTML = options;
+  form.elements.bodySize.innerHTML = options;
+  for (const key of ['name', 'titleFont', 'titleSize', 'titleAlign', 'bodyFont', 'bodySize', 'firstLine', 'lineSpacing', 'authorName', 'endingInfo']) form.elements[key].value = template[key];
+  form.elements.titleBold.checked = Boolean(template.titleBold);
+  $('#word-template-title').textContent = id ? '修改 Word 模板' : '新增 Word 模板';
+  $('#word-template-backdrop').hidden = false;
+  form.elements.name.focus();
+}
+
+function bindWordTemplatePanel() {
+  const panel = $('#word-templates-panel');
+  if (!panel) return;
+  panel.onclick = async event => {
+    if (event.target.closest('#word-template-add')) { openWordTemplateEditor(); return; }
+    const edit = event.target.closest('[data-word-edit]');
+    if (edit) { openWordTemplateEditor(edit.dataset.wordEdit); return; }
+    const del = event.target.closest('[data-word-delete]');
+    if (!del) return;
+    const templates = getWordTemplates(dataStore.appSettings);
+    const item = templates.find(template => template.id === del.dataset.wordDelete);
+    if (!item || templates.length < 2) return;
+    const confirmed = await confirmDeletion({ heading: '删除 Word 模板', copy: `将删除「${item.name}」模板。请输入模板名称确认。`, hint: item.name, expected: item.name });
+    if (!confirmed) return;
+    const remaining = templates.filter(template => template.id !== item.id);
+    await saveWordTemplates(remaining, getDefaultWordTemplateId(remaining, dataStore.appSettings));
+    toast('模板已删除');
+  };
+  panel.onchange = async event => {
+    if (event.target.id !== 'word-default-template') return;
+    await saveWordTemplates(getWordTemplates(dataStore.appSettings), event.target.value);
+    toast('默认模板已更新');
+  };
+}
+
+function bindWordTemplateEditor() {
+  const backdrop = $('#word-template-backdrop');
+  const form = $('#word-template-form');
+  const close = () => { backdrop.hidden = true; editingWordTemplateId = null; };
+  $('#word-template-close').onclick = $('#word-template-cancel').onclick = close;
+  backdrop.addEventListener('click', event => { if (event.target === backdrop) close(); });
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const fields = form.elements;
+    const name = fields.name.value.trim();
+    if (!name) return;
+    const templates = getWordTemplates(dataStore.appSettings);
+    const template = {
+      id: editingWordTemplateId || uid(), name,
+      titleFont: fields.titleFont.value.trim(), titleSize: Number(fields.titleSize.value),
+      titleBold: fields.titleBold.checked, titleAlign: fields.titleAlign.value,
+      bodyFont: fields.bodyFont.value.trim(), bodySize: Number(fields.bodySize.value),
+      firstLine: Number(fields.firstLine.value), lineSpacing: Number(fields.lineSpacing.value),
+      authorName: fields.authorName.value.trim(), endingInfo: fields.endingInfo.value.trim()
+    };
+    const updated = editingWordTemplateId ? templates.map(item => item.id === editingWordTemplateId ? template : item) : [...templates, template];
+    await saveWordTemplates(updated, getDefaultWordTemplateId(updated, dataStore.appSettings));
+    close();
+    toast('Word 模板已保存');
+  };
+}
+
+function settingsPageMarkup(settings) {
+  const mail = settings.mail || {};
+  return heading('其他配置', '保存系统的个人配置。') + `<section class="panel settings-panel desktop-notification-panel">
+    <h2>桌面通知</h2><p class="panel-note">使用系统通知显示消息，位置和展示方式由操作系统决定。</p>
+    <div class="notification-settings-row">
+      <label class="notification-toggle"><input type="checkbox" id="desktop-notification-enabled"${settings.desktopNotifications ? ' checked' : ''}><span>启用桌面通知</span></label>
+      <button type="button" class="button button-quiet" id="desktop-notification-test">测试通知</button>
+    </div>
+    <p class="mail-test-status" id="desktop-notification-status" role="status" aria-live="polite"></p>
+  </section><section class="panel settings-panel">
+    <h2>邮件通知配置</h2><p class="panel-note">填写发件邮箱的 SMTP 信息，发送一封测试邮件确认配置。</p>
+    <form id="app-settings-form"><div class="form-grid">
+      <label class="field"><span>发件邮箱</span><input type="email" name="mailSender" value="${esc(mail.sender || '')}" placeholder="例如 name@qq.com" required></label>
+      <label class="field"><span>通知收件邮箱</span><input type="email" name="notificationEmail" value="${esc(mail.recipient || settings.notificationEmail || '')}" placeholder="接收通知的邮箱" required></label>
+      <label class="field full"><span>邮箱授权码 / 应用专用密码</span><input type="password" name="mailPassword" autocomplete="new-password" placeholder="输入授权码"><small id="mail-password-note">请使用邮箱服务商提供的授权码或应用专用密码。</small></label>
+      <label class="field full"><span>SMTP 服务器</span><input name="mailHost" value="${esc(mail.host || 'smtp.qq.com')}" placeholder="例如 smtp.qq.com" required></label>
+      <label class="field"><span>SMTP 端口</span><input type="number" name="mailPort" min="1" max="65535" value="${esc(mail.port || 465)}" required></label>
+      <label class="field"><span>连接方式</span><select name="mailSecure"><option value="tls"${mail.secure !== false ? ' selected' : ''}>SSL/TLS</option><option value="starttls"${mail.secure === false ? ' selected' : ''}>STARTTLS</option></select></label>
+      <label class="field full"><span>配置备注</span><textarea name="notes" rows="3" placeholder="可选">${esc(settings.notes || '')}</textarea></label>
+    </div><p class="mail-test-status" id="mail-test-status" role="status" aria-live="polite"></p>
+    <div class="modal-actions"><button type="button" class="button button-quiet" id="mail-test">发送测试邮件</button><button type="submit" class="button button-primary">保存配置</button></div></form>
+  </section>` + wordTemplatesMarkup(settings);
+}
+
+let notificationPermissionRequested = false;
+
+function bindDesktopNotifications() {
+  const toggle = $('#desktop-notification-enabled');
+  if (!toggle) return;
+  const test = $('#desktop-notification-test');
+  const status = $('#desktop-notification-status');
+  const show = (message, kind) => { status.textContent = message; status.dataset.kind = kind; };
+  async function allowNotifications() {
+    if (window.ImwriterDesktop) return;
+    if (!('Notification' in window)) throw new Error('当前浏览器不支持通知。');
+    let permission = Notification.permission;
+    if (permission === 'default' && !notificationPermissionRequested) {
+      notificationPermissionRequested = true;
+      permission = await Notification.requestPermission();
+    }
+    if (permission !== 'granted') {
+      throw new Error('通知权限尚未允许，请在浏览器地址栏的网站设置中允许通知。');
+    }
+  }
+  toggle.onchange = async () => {
+    const enabled = toggle.checked;
+    toggle.disabled = true;
+    try {
+      if (enabled) await allowNotifications();
+      dataStore.appSettings = { ...dataStore.appSettings, desktopNotifications: enabled };
+      await persistCurrentData();
+      show(enabled ? '桌面通知已启用。' : '桌面通知已关闭。', 'success');
+    } catch (error) {
+      toggle.checked = false;
+      show(error.message || '无法启用桌面通知。', 'error');
+    } finally { toggle.disabled = false; }
+  };
+  test.onclick = async () => {
+    test.disabled = true;
+    try {
+      await allowNotifications();
+      if (window.ImwriterDesktop) await window.ImwriterDesktop.testNotification();
+      else new Notification('Imwriter', { body: '这是一条来自 Imwriter 的测试通知。' });
+      show('测试通知已发送，请查看系统通知。', 'success');
+    } catch (error) {
+      show(String(error.message || '无法发送通知。').replace(/^Error invoking remote method .*?: Error: /, ''), 'error');
+    } finally { test.disabled = false; }
+  };
+}
+
+function bindMailSettings(form) {
+  const password = form.elements.mailPassword;
+  const status = $('#mail-test-status');
+  const note = $('#mail-password-note');
+  let savedCredential = false;
+  const desktop = window.ImwriterDesktop;
+  if (desktop) {
+    desktop.hasMailCredential().then(has => {
+      savedCredential = has;
+      if (has) {
+        password.placeholder = '已保存，留空使用已保存的授权码';
+        note.textContent = '授权码保存在本机系统加密存储中。';
+      } else note.textContent = '保存时授权码将存入本机系统加密存储。';
+    }).catch(() => { note.textContent = '无法读取本机授权码，请重新填写。'; });
+  } else {
+    password.placeholder = sessionMailPassword ? '本次会话已填写，留空可继续使用' : '输入授权码';
+    note.textContent = '网页端授权码仅保留在本次页面会话，刷新后需重新填写。';
+  }
+  const config = () => ({
+    sender: form.elements.mailSender.value.trim(),
+    recipient: form.elements.notificationEmail.value.trim(),
+    host: form.elements.mailHost.value.trim(),
+    port: Number(form.elements.mailPort.value),
+    secure: form.elements.mailSecure.value === 'tls'
+  });
+  const showStatus = (message, kind) => {
+    status.textContent = message;
+    status.dataset.kind = kind;
+  };
+  $('#mail-test').onclick = async () => {
+    if (!form.reportValidity()) return;
+    const secret = password.value || (desktop ? '' : sessionMailPassword);
+    if (!secret && !(desktop && savedCredential)) { showStatus('请先填写邮箱授权码。', 'error'); password.focus(); return; }
+    const button = $('#mail-test');
+    button.disabled = true;
+    showStatus('正在发送测试邮件…', 'pending');
+    try {
+      if (desktop) await desktop.testMail(config(), secret);
+      else {
+        let response;
+        try {
+          response = await fetch('/api/mail/test', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ config: config(), password: secret }) });
+        } catch { throw new Error('请通过 npm run web 启动本地邮件服务后再试。'); }
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error('当前静态网页无法发送邮件，请通过 npm run web 启动本地服务。');
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || '邮件发送失败。');
+      }
+      showStatus('测试邮件已提交给邮箱服务器，请检查收件箱及垃圾邮件。', 'success');
+    } catch (error) {
+      showStatus(String(error.message || '发送失败。').replace(/^Error invoking remote method .*?: Error: /, ''), 'error');
+    } finally { button.disabled = false; }
+  };
+  form.onsubmit = async event => {
+    event.preventDefault();
+    const mail = config();
+    try {
+      if (password.value) {
+        if (desktop) { await desktop.saveMailCredential(password.value); savedCredential = true; }
+        else sessionMailPassword = password.value;
+      }
+      dataStore.appSettings = { ...dataStore.appSettings, mail, notificationEmail: mail.recipient, notes: form.elements.notes.value.trim() };
+      await persistCurrentData();
+      password.value = '';
+      password.placeholder = desktop ? (savedCredential ? '已保存，留空使用已保存的授权码' : '输入授权码') : (sessionMailPassword ? '本次会话已填写' : '输入授权码');
+      if (desktop && savedCredential) note.textContent = '授权码保存在本机系统加密存储中。';
+      toast('配置已保存');
+    } catch (error) { showStatus(error.message || '保存配置失败。', 'error'); }
+  };
 }
 
 function bindWritingAndSettings(data) {
@@ -1100,20 +1350,15 @@ function bindWritingAndSettings(data) {
     try { await moveWritingDraft(b.dataset.writingMove, Number(b.dataset.direction)); }
     finally { if (b.isConnected) b.disabled = false; }
   });
+  $$('[data-writing-link]').forEach(b => b.onclick = () => linkMarkdownFile(b.dataset.writingLink));
+  $$('[data-writing-preview]').forEach(b => b.onclick = () => previewMarkdownFile(b.dataset.writingPreview));
   $$('[data-writing-edit]').forEach(b=>b.onclick=()=>openWritingDraft(b.dataset.writingEdit));
   $$('[data-writing-delete]').forEach(b=>b.onclick=()=>deleteWritingDraft(b.dataset.writingDelete));
   $$('[data-writing-timeline]').forEach(b=>b.onclick=()=>showWritingDraftTimeline(b.dataset.writingTimeline));
+  bindDesktopNotifications();
+  bindWordTemplatePanel();
   const form = $('#app-settings-form');
-  if (form) form.onsubmit = async event => {
-    event.preventDefault();
-    dataStore.appSettings = {
-      ...dataStore.appSettings,
-      notificationEmail: form.elements.notificationEmail.value.trim(),
-      notes: form.elements.notes.value.trim()
-    };
-    await persistCurrentData();
-    toast('配置已保存');
-  };
+  if (form) bindMailSettings(form);
   $$('[data-writing-date]').forEach(button => button.onclick = () => {
     const date = button.dataset.writingDate;
     const entries = [...(writingActivityByDay(data.writingDrafts||[]).get(date) || [])].sort((a,b)=>b.recordedAt.localeCompare(a.recordedAt));
@@ -1197,14 +1442,242 @@ function writingDraftCardsMarkup(drafts, manuscripts, adjustable = false) {
     <div class="card-top"><div><h3>${esc(draft.title)}</h3><p>${esc(draft.genre || '未填写体裁')}</p>
     ${draft.notes ? `<p class="journal-detail journal-notes">${esc(draft.notes)}</p>` : ''}</div></div>
     <div class="journal-metrics"><div><b>${formatManuscriptWordCount(draft.wordCount)}</b><span>当前字数</span></div></div>
+    ${draft.markdownFile ? `<p class="markdown-file-label">已关联 · ${esc(draft.markdownFile.name)}</p>` : ''}
     <div class="journal-card-actions">
       <button type="button" class="mini-button accept" data-writing-initial="${esc(draft.id)}"${manuscripts.some(item=>item.id===draft.manuscriptId)?' disabled':''}>${manuscripts.some(item=>item.id===draft.manuscriptId)?'已定初稿':'定初稿'}</button>
+      <button type="button" class="mini-button" data-writing-link="${esc(draft.id)}">${draft.markdownFile ? '重新关联' : '关联文件'}</button>
+      ${draft.markdownFile ? `<button type="button" class="mini-button" data-writing-preview="${esc(draft.id)}">读取关联</button>` : ''}
       <button type="button" class="mini-button" data-writing-timeline="${esc(draft.id)}">记录</button>
       <button type="button" class="mini-button" data-writing-edit="${esc(draft.id)}">编辑</button>
       <button type="button" class="mini-button danger" data-writing-delete="${esc(draft.id)}">删除</button>
     </div>
     ${adjustable ? `<div class="writing-order-actions"><span>顺序</span><button type="button" class="mini-button" data-writing-move="${esc(draft.id)}" data-direction="-1"${index === 0 ? ' disabled' : ''}>↑ 上移</button><button type="button" class="mini-button" data-writing-move="${esc(draft.id)}" data-direction="1"${index === drafts.length - 1 ? ' disabled' : ''}>↓ 下移</button></div>` : ''}
   </article>`).join('');
+}
+
+let markdownPreview = null;
+
+function markdownHandleKey(id, store = 'writingDrafts') {
+  return store === 'manuscripts' ? 'markdown:manuscripts:' + id : 'markdown:' + id;
+}
+
+async function removeMarkdownHandle(id, store = 'writingDrafts') {
+  if (window.ImwriterDesktop) return;
+  return new Promise((resolve, reject) => {
+    const request = db.transaction('settings', 'readwrite').objectStore('settings').delete(markdownHandleKey(id, store));
+    request.onsuccess = resolve;
+    request.onerror = () => reject(request.error);
+  });
+}
+
+async function linkMarkdownFile(id, store = 'writingDrafts') {
+  try {
+    let file, handle;
+    if (window.ImwriterDesktop) {
+      file = await window.ImwriterDesktop.chooseMarkdown();
+      if (!file) return;
+    } else {
+      if (!window.showOpenFilePicker) throw new Error('当前浏览器不支持持续关联文件，请使用支持文件访问的 Chromium 浏览器。');
+      [handle] = await window.showOpenFilePicker({
+        multiple: false, types: [{ description: 'Markdown 文件', accept: { 'text/markdown': ['.md', '.markdown'] } }]
+      });
+      const selected = await handle.getFile();
+      file = { name: selected.name, text: await selected.text() };
+    }
+    const draft = (await all(store)).find(item => item.id === id);
+    if (!draft) { toast('稿件已不存在'); return; }
+    if (handle) await setSetting(markdownHandleKey(id, store), handle);
+    await put(store, { ...draft, markdownFile: { name: file.name, ...(file.path ? { path: file.path } : {}) } });
+    await render();
+    showMarkdownPreview(draft, file, store);
+  } catch (error) {
+    if (error.name !== 'AbortError') toast(error.message || '关联文件失败');
+  }
+}
+
+async function previewMarkdownFile(id, store = 'writingDrafts') {
+  try {
+    const draft = (await all(store)).find(item => item.id === id);
+    if (!draft?.markdownFile) { toast('请先关联文件'); return; }
+    let file;
+    if (window.ImwriterDesktop) {
+      if (!draft.markdownFile.path) throw new Error('请在此设备重新关联文件。');
+      file = await window.ImwriterDesktop.readMarkdown(draft.markdownFile.path);
+    } else {
+      const handle = await getSetting(markdownHandleKey(id, store));
+      if (!handle) throw new Error('请在此浏览器重新关联文件。');
+      if (await handle.queryPermission({ mode: 'read' }) !== 'granted' &&
+          await handle.requestPermission({ mode: 'read' }) !== 'granted') throw new Error('请授权读取关联文件。');
+      const selected = await handle.getFile();
+      file = { name: selected.name, text: await selected.text() };
+    }
+    showMarkdownPreview(draft, file, store);
+  } catch (error) {
+    toast(error.message || '读取文件失败，请重新关联。');
+  }
+}
+
+function showMarkdownPreview(draft, file, store = 'writingDrafts') {
+  const count = ImwriterMarkdown.countWords(file.text);
+  markdownPreview = { id: draft.id, store, title: draft.title, name: file.name, text: file.text, count };
+  $('#markdown-preview-content').innerHTML = `<div class="markdown-preview-info">
+    <p>关联文件 <strong>${esc(file.name)}</strong></p>
+    <div class="markdown-count"><span>识别字数</span><strong>${count.toLocaleString('zh-CN')} 字</strong></div>
+    <p>稿件当前字数 <strong>${formatManuscriptWordCount(draft.wordCount)}</strong></p>
+    <small>已忽略空白、Markdown 格式标记和开头的 YAML 元数据。标点计入字数。</small>
+    ${store === 'manuscripts' ? '<small>更新字数会将最新定稿时间设为今天，并记录到定稿时间轴。</small>' : ''}
+  </div>`;
+  const templates = getWordTemplates(dataStore.appSettings);
+  const selected = getDefaultWordTemplateId(templates, dataStore.appSettings);
+  $('#markdown-word-template').innerHTML = templates.map(template => `<option value="${esc(template.id)}"${template.id === selected ? ' selected' : ''}>${esc(template.name)}</option>`).join('');
+  $('#markdown-preview-status').textContent = '';
+  $('#markdown-preview-backdrop').hidden = false;
+  $('#markdown-preview-close').focus();
+}
+
+async function makeMarkdownWord(preview) {
+  const templates = getWordTemplates(dataStore.appSettings);
+  const template = templates.find(item => item.id === $('#markdown-word-template').value) || templates[0];
+  return ImwriterMarkdown.wordBlob(preview.text, template, preview.title);
+}
+
+async function saveMarkdownWord(preview, blob) {
+  const templates = getWordTemplates(dataStore.appSettings);
+  const template = templates.find(item => item.id === $('#markdown-word-template').value) || templates[0];
+  const title = preview.title || preview.name.replace(/\.(md|markdown)$/i, '') || '稿件';
+  const author = String(template.authorName || authorName || '作者').trim() || '作者';
+  const safePart = value => String(value).replace(/[<>:"/\\|?*\u0000-\u001F]/g, '_').replace(/[. ]+$/g, '').trim() || '_';
+  const name = `${safePart(title)}+${safePart(author)}+${preview.count}字.docx`;
+  if (window.ImwriterDesktop) {
+    const saved = await window.ImwriterDesktop.saveWord(name, new Uint8Array(await blob.arrayBuffer()));
+    return saved ? 'Word 文件已保存。' : '已取消保存。';
+  }
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url; link.download = name; link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+  return 'Word 文件已交给浏览器下载。';
+}
+
+function bindWordPreview() {
+  const backdrop = $('#word-preview-backdrop');
+  const content = $('#word-preview-content');
+  const styles = $('#word-preview-styles');
+  const note = $('#word-preview-note');
+  const save = $('#word-preview-save');
+  const open = $('#markdown-word-preview');
+  let generation = 0, current = null;
+  const close = () => {
+    generation++;
+    current = null;
+    backdrop.hidden = true;
+    content.replaceChildren(); styles.replaceChildren();
+    open.focus();
+  };
+  $('#word-preview-close').onclick = $('#word-preview-done').onclick = close;
+  backdrop.addEventListener('click', event => { if (event.target === backdrop) close(); });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && !backdrop.hidden) {
+      event.preventDefault(); event.stopPropagation(); close();
+    }
+  }, true);
+  open.onclick = async () => {
+    const preview = markdownPreview;
+    if (!preview) return;
+    const request = ++generation;
+    current = null;
+    content.replaceChildren(); styles.replaceChildren();
+    note.textContent = '正在生成预览…';
+    save.disabled = true;
+    backdrop.hidden = false;
+    $('#word-preview-close').focus();
+    try {
+      const blob = await makeMarkdownWord(preview);
+      const body = document.createElement('div');
+      const css = document.createElement('div');
+      await window.ImwriterWordRenderer.renderAsync(blob, body, css, {
+        className: 'imwriter-word', inWrapper: true, breakPages: true, useBase64URL: true
+      });
+      if (request !== generation) return;
+      content.replaceChildren(...body.childNodes);
+      styles.replaceChildren(...css.childNodes);
+      current = { preview, blob };
+      save.disabled = false;
+      note.textContent = '使用当前模板预览。分页和字体显示可能与 Word 略有差异。';
+    } catch (error) {
+      if (request === generation) note.textContent = error.message || '预览生成失败。';
+    }
+  };
+  save.onclick = async () => {
+    if (!current) return;
+    save.disabled = true;
+    try { note.textContent = await saveMarkdownWord(current.preview, current.blob); }
+    catch (error) { note.textContent = error.message || '保存 Word 失败。'; }
+    finally { save.disabled = false; }
+  };
+}
+
+function bindMarkdownPreview() {
+  const backdrop = $('#markdown-preview-backdrop');
+  const status = $('#markdown-preview-status');
+  const close = () => { backdrop.hidden = true; markdownPreview = null; };
+  $('#markdown-preview-close').onclick = close;
+  backdrop.addEventListener('click', event => { if (event.target === backdrop) close(); });
+  $('#markdown-update').onclick = async () => {
+    const preview = markdownPreview;
+    if (!preview) return;
+    const store = preview.store || 'writingDrafts';
+    const draft = (await all(store)).find(item => item.id === preview.id);
+    if (!draft) { close(); toast('稿件已不存在'); return; }
+    const previous = draft.wordCount ?? '';
+    if (Number(previous) !== preview.count) {
+      if (store === 'manuscripts') {
+        await put(store, {
+          ...draft, wordCount: preview.count,
+          ...manuscriptWordHistoryFields(draft, preview.count),
+          ...manuscriptFinalFields(draft, draft.completedAt, draft.latestFinalAt || draft.completedAt, false, true, preview.count)
+        });
+      } else {
+        const history = Array.isArray(draft.wordCountHistory) ? [...draft.wordCountHistory] : [];
+        history.push({ previous, value: preview.count, recordedAt: new Date().toISOString() });
+        await put(store, { ...draft, wordCount: preview.count, wordCountHistory: history });
+      }
+      await render();
+      toast('稿件字数已更新');
+    } else toast('字数没有变化');
+    close();
+  };
+
+  $('#markdown-unlink').onclick = async () => {
+    if (!markdownPreview) return;
+    const store = markdownPreview.store || 'writingDrafts';
+    const draft = (await all(store)).find(item => item.id === markdownPreview.id);
+    if (draft) {
+      await removeMarkdownHandle(draft.id, store);
+      const { markdownFile, ...rest } = draft;
+      await put(store, rest);
+      await render();
+    }
+    close();
+    toast('已解除文件关联');
+  };
+
+  $('#markdown-export').onclick = async () => {
+    const preview = markdownPreview;
+    if (!preview) return;
+    const button = $('#markdown-export');
+    button.disabled = true;
+    status.textContent = '正在生成 Word…';
+    status.dataset.kind = 'pending';
+    try {
+      const blob = await makeMarkdownWord(preview);
+      status.textContent = await saveMarkdownWord(preview, blob);
+      status.dataset.kind = 'success';
+    } catch (error) {
+      status.textContent = error.message || '生成 Word 失败。';
+      status.dataset.kind = 'error';
+    } finally { button.disabled = false; }
+  };
 }
 
 function bindTodayWriting() {
@@ -1409,6 +1882,7 @@ async function deleteWritingDraft(id) {
   });
   if (!confirmed) return;
   await remove('writingDrafts', id);
+  await removeMarkdownHandle(id);
   toast('写作稿件已删除');
   render();
 }
@@ -1443,8 +1917,17 @@ async function finalizeWritingDraft(id) {
   }
   const manuscriptId = uid();
   const date = today();
+  let linkedFile = draft.markdownFile;
+  if (linkedFile && !window.ImwriterDesktop) {
+    try {
+      const handle = await getSetting(markdownHandleKey(draft.id));
+      if (handle) await setSetting(markdownHandleKey(manuscriptId, 'manuscripts'), handle);
+      else linkedFile = null;
+    } catch { linkedFile = null; }
+  }
   await put('manuscripts', {
     id: manuscriptId,
+    ...(linkedFile ? { markdownFile: linkedFile } : {}),
     title: draft.title,
     genre: draft.genre || '',
     wordCount: draft.wordCount ?? '',

@@ -1,4 +1,5 @@
-const { app, BrowserWindow, dialog, ipcMain, shell } = require('electron');
+const { app, BrowserWindow, dialog, ipcMain, shell, safeStorage, Notification } = require('electron');
+const { sendTestMail } = require('./mail.cjs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
@@ -63,6 +64,60 @@ ipcMain.handle('storage:write', async (_event, contents) => {
   const temporary = `${target}.tmp`;
   await fs.writeFile(temporary, contents, 'utf8');
   await fs.rename(temporary, target);
+});
+
+function mailSecretPath() { return path.join(app.getPath('userData'), 'mail-credential.bin'); }
+
+async function readMailSecret() {
+  try {
+    const encrypted = await fs.readFile(mailSecretPath());
+    if (!safeStorage.isEncryptionAvailable()) return '';
+    return safeStorage.decryptString(encrypted);
+  } catch { return ''; }
+}
+
+ipcMain.handle('mail:has-credential', async () => Boolean(await readMailSecret()));
+ipcMain.handle('mail:save-credential', async (_event, password) => {
+  if (typeof password !== 'string' || !password || password.length > 1024) throw new Error('授权码格式不正确。');
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('系统无法安全保存授权码，请检查系统钥匙串。');
+  await fs.mkdir(app.getPath('userData'), { recursive: true });
+  await fs.writeFile(mailSecretPath(), safeStorage.encryptString(password), { mode: 0o600 });
+});
+ipcMain.handle('mail:test', async (_event, config, password) => {
+  const credential = typeof password === 'string' && password ? password : await readMailSecret();
+  await sendTestMail(config, credential);
+});
+
+ipcMain.handle('notification:test', () => {
+  if (!Notification.isSupported()) throw new Error('当前系统不支持桌面通知。');
+  const notification = new Notification({
+    title: 'Imwriter',
+    body: '这是一条来自 Imwriter 的测试通知。'
+  });
+  notification.show();
+});
+
+async function readMarkdownFile(file) {
+  if (typeof file !== 'string' || !/\.(md|markdown)$/i.test(file)) throw new Error('请选择 Markdown 文件。');
+  return { name: path.basename(file), path: file, text: await fs.readFile(file, 'utf8') };
+}
+
+ipcMain.handle('markdown:choose', async event => {
+  const result = await dialog.showOpenDialog(BrowserWindow.fromWebContents(event.sender), {
+    properties: ['openFile'], filters: [{ name: 'Markdown', extensions: ['md', 'markdown'] }]
+  });
+  return result.canceled || !result.filePaths[0] ? null : readMarkdownFile(result.filePaths[0]);
+});
+ipcMain.handle('markdown:read', (_event, file) => readMarkdownFile(file));
+ipcMain.handle('markdown:save-word', async (event, name, bytes) => {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength > 100 * 1024 * 1024) throw new Error('Word 文件格式不正确。');
+  const result = await dialog.showSaveDialog(BrowserWindow.fromWebContents(event.sender), {
+    defaultPath: path.basename(String(name || '稿件.docx')),
+    filters: [{ name: 'Word 文档', extensions: ['docx'] }]
+  });
+  if (result.canceled || !result.filePath) return false;
+  await fs.writeFile(result.filePath, Buffer.from(bytes));
+  return true;
 });
 
 function createWindow() {

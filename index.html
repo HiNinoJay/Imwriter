@@ -221,6 +221,55 @@
       <div class="modal-actions"><button type="button" class="button button-quiet" id="submission-warning-cancel">取消</button><button type="button" class="button button-primary" id="submission-warning-confirm">继续投稿</button></div>
     </section>
   </div>
+  <div class="modal-backdrop" id="word-template-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="word-template-title">
+      <div class="modal-head"><div><div class="eyebrow">WORD TEMPLATE</div><h2 id="word-template-title">Word 模板</h2></div><button type="button" class="icon-button" id="word-template-close" aria-label="关闭">×</button></div>
+      <form id="word-template-form">
+        <div class="form-grid">
+          <label class="field full"><span>模板名称</span><input name="name" maxlength="60" required></label>
+          <label class="field"><span>标题字体</span><input name="titleFont" required maxlength="60"></label>
+          <label class="field"><span>标题字号</span><select name="titleSize"></select></label>
+          <label class="field"><span>标题对齐</span><select name="titleAlign"><option value="left">左对齐</option><option value="center">居中</option><option value="right">右对齐</option></select></label>
+          <label class="field word-template-check"><span>标题样式</span><span><input type="checkbox" name="titleBold"> 加粗</span></label>
+          <label class="field"><span>正文字体</span><input name="bodyFont" required maxlength="60"></label>
+          <label class="field"><span>正文字号</span><select name="bodySize"></select></label>
+          <label class="field full"><span>作者名称</span><input name="authorName" maxlength="100" placeholder="居中显示在标题下方，可留空"></label>
+          <label class="field"><span>段首缩进（字）</span><input name="firstLine" type="number" min="0" max="8" step="0.5" required></label>
+          <label class="field"><span>行距倍数</span><input name="lineSpacing" type="number" min="1" max="4" step="0.1" required></label>
+          <label class="field full"><span>末尾信息</span><textarea name="endingInfo" rows="5" placeholder="作者信息&#10;笔名：&#10;真实姓名：&#10;联系电话：&#10;联系地址："></textarea><small>按填写的换行顺序追加在正文末尾，可留空。</small></label>
+        </div>
+        <div class="modal-actions"><button type="button" class="button button-quiet" id="word-template-cancel">取消</button><button type="submit" class="button button-primary">保存模板</button></div>
+      </form>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="markdown-preview-backdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="markdown-preview-title">
+      <div class="modal-head"><div><div class="eyebrow">MARKDOWN FILE</div><h2 id="markdown-preview-title">文件字数预览</h2></div><button type="button" class="icon-button" id="markdown-preview-close" aria-label="关闭">×</button></div>
+      <div id="markdown-preview-content"></div>
+      <label class="field word-export-template"><span>Word 模板</span><select id="markdown-word-template"></select></label>
+      <p id="markdown-preview-status" class="mail-test-status" role="status"></p>
+      <div class="modal-actions">
+        <button type="button" class="button button-quiet" id="markdown-unlink">解除关联</button>
+        <button type="button" class="button button-quiet" id="markdown-word-preview">预览 Word</button>
+        <button type="button" class="button button-quiet" id="markdown-export">生成 Word</button>
+        <button type="button" class="button today-writing-button" id="markdown-update">更新该字数</button>
+      </div>
+    </section>
+  </div>
+  <div class="modal-backdrop" id="word-preview-backdrop" hidden>
+    <section class="modal word-preview-modal" role="dialog" aria-modal="true" aria-labelledby="word-preview-title">
+      <div class="modal-head"><div><div class="eyebrow">WORD PREVIEW</div><h2 id="word-preview-title">Word 预览</h2></div><button type="button" class="icon-button" id="word-preview-close" aria-label="关闭预览">×</button></div>
+      <p class="word-preview-note" id="word-preview-note" role="status"></p>
+      <div class="word-preview-scroll"><div id="word-preview-styles"></div><div id="word-preview-content"></div></div>
+      <div class="modal-actions"><button type="button" class="button button-quiet" id="word-preview-done">关闭预览</button><button type="button" class="button today-writing-button" id="word-preview-save">生成 Word</button></div>
+    </section>
+  </div>
+  <script src="assets/vendor/markdown-it.js"></script>
+  <script src="assets/vendor/jszip.js"></script>
+  <script src="assets/vendor/docx-preview.js"></script>
+  <script>window.ImwriterWordRenderer = window.docx;</script>
+  <script src="assets/vendor/docx.js"></script>
+  <script src="markdown-tools.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

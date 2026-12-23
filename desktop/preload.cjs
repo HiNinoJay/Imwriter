@@ -1,6 +1,13 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ImwriterDesktop', Object.freeze({
+  chooseMarkdown: () => ipcRenderer.invoke('markdown:choose'),
+  readMarkdown: file => ipcRenderer.invoke('markdown:read', file),
+  saveWord: (name, bytes) => ipcRenderer.invoke('markdown:save-word', name, bytes),
+  testNotification: () => ipcRenderer.invoke('notification:test'),
+  hasMailCredential: () => ipcRenderer.invoke('mail:has-credential'),
+  saveMailCredential: password => ipcRenderer.invoke('mail:save-credential', password),
+  testMail: (config, password) => ipcRenderer.invoke('mail:test', config, password),
   getFolder: () => ipcRenderer.invoke('storage:get-folder'),
   chooseFolder: () => ipcRenderer.invoke('storage:choose-folder'),
   readData: () => ipcRenderer.invoke('storage:read'),
