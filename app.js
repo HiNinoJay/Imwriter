@@ -122,7 +122,7 @@ function lookup(data,s){return data.isHistoryView?{manuscript:s.manuscriptSnapsh
 function heading(title,subtitle,action='',extra=''){return`<div class="page-heading"><div><h1>${title}</h1><p>${subtitle}</p></div>${(action||extra)?`<div class="heading-actions">${extra}${action?`<button class="small-add" data-action="${action}">＋ 新增${action==='manuscript'?'稿件':action==='writing'?'写作稿件':action==='journal'?'刊物':action==='event'?'活动':'刊物'}</button>`:''}</div>`:''}</div>`;}
 function empty(title,desc,button=''){return`<div class="empty-state"><strong>${title}</strong><p>${desc}</p>${button?`<button class="button button-primary" data-action="${button}">＋ ${button==='submission'?'新增投稿':button==='writing'?'新增写作稿件':button==='manuscript'?'新增稿件':button==='event'?'新增活动':'新增刊物'}</button>`:''}</div>`;}
 function submissionCard(s,data,showEventProgress=true){const {manuscript,journal}=lookup(data,s),st=statusOf(s),isEvent=s.targetType==='EVENT',eventProgress=showEventProgress&&isEvent&&(st==='PENDING'||st==='UNLOCKED')?activityProgressMarkup({...journal,submissionDeadline:journal?.submissionDeadline||s.submissionDeadlineSnapshot||'',eventDateTime:journal?.eventDateTime||s.eventDateTimeSnapshot||''}):'';return`<article class="submission-card"><div><div class="submission-title"><button type="button" class="submission-link" data-manuscript-info="${s.manuscriptId}" data-submission-context="${esc(s.id)}">${esc(manuscript?.title||'未命名稿件')}</button> <span class="pill ${statusClass(st)}">${statusName(st)}</span></div><div class="submission-meta"><button type="button" class="submission-link" data-profile-info="${s.journalId}">${profileDisplayNameMarkup(journal)}</button> <span>·</span> ${fmt(s.submittedAt,{year:'numeric',month:'2-digit',day:'2-digit'})} 投稿</div>${eventProgress}</div><div class="submission-right">${st==='PENDING'||st==='UNLOCKED'?`<div class="countdown ${leftClass(s,journal)}">${leftText(s,journal)}</div><div class="date-caption">${isEvent?`征稿截止：${formatEventTime(journal?.submissionDeadline||s.submissionDeadlineSnapshot||s.eventDateTimeSnapshot)}`:`${recordDateText(s,st)}`}</div>`:`<div class="date-caption">${recordDateText(s,st)||`投稿于 ${fmt(s.submittedAt)}`}</div>`}<div class="record-actions">${st==='PENDING'||st==='UNLOCKED'?`<button class="mini-button" data-edit="${s.id}">编辑</button><button class="mini-button accept" data-accept="${s.id}">录用</button>`:''}</div></div></article>`;}
-async function render(){const data=await dataset(),page=$('#page');if(historyNeedsSave&&storageReady){historyNeedsSave=false;persistCurrentData().catch(()=>{historyNeedsSave=true;});}$('#breadcrumb').innerHTML=`工作台 <span>/</span> ${views[currentView]}`;$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const pending=data.submissions.filter(s=>statusOf(s)==='PENDING'&&!isHistoryRecord(s,data)),unlocked=data.submissions.filter(s=>isCurrentUnlocked(s,data)),accepted=data.submissions.filter(s=>statusOf(s)==='ACCEPTED'),suggestions=buildRecommendations(data),multiSuggestions=buildRecommendations(data,{multi:true}),acceptedSuggestions=buildRecommendations(data,{afterAccepted:true}),dismissedSuggestions=buildRecommendations(data,{dismissed:true});$('#pending-count').textContent=countManuscripts(pending);$('#unlocked-count').textContent=countManuscripts(unlocked);$('#accepted-count').textContent=accepted.length;
+async function render(){const data=await dataset(),page=$('#page');checkReminders(data);if(historyNeedsSave&&storageReady){historyNeedsSave=false;persistCurrentData().catch(()=>{historyNeedsSave=true;});}$('#breadcrumb').innerHTML=`工作台 <span>/</span> ${views[currentView]}`;$$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.view===currentView));const pending=data.submissions.filter(s=>statusOf(s)==='PENDING'&&!isHistoryRecord(s,data)),unlocked=data.submissions.filter(s=>isCurrentUnlocked(s,data)),accepted=data.submissions.filter(s=>statusOf(s)==='ACCEPTED'),suggestions=buildRecommendations(data),multiSuggestions=buildRecommendations(data,{multi:true}),acceptedSuggestions=buildRecommendations(data,{afterAccepted:true}),dismissedSuggestions=buildRecommendations(data,{dismissed:true});$('#pending-count').textContent=countManuscripts(pending);$('#unlocked-count').textContent=countManuscripts(unlocked);$('#accepted-count').textContent=accepted.length;
 if(currentView==='overview'){const idleDays=daysSinceLastSubmission(data.submissions),idleNote=idleDays===null?`${esc(authorName)}，你还没有投稿记录`:`${esc(authorName)}，你上一次投稿在${idleDays}天前`;const active=[...pending,...unlocked].sort((a,b)=>compareSubmissionNewest(a,b)).slice(0,10);const inProgressJournalIds=new Set(pending.map(s=>s.journalId));const journals=[...data.journals].map(j=>({...j,count:data.submissions.filter(s=>s.journalId===j.id).length,accepted:data.submissions.filter(s=>s.journalId===j.id&&statusOf(s)==='ACCEPTED').length,inProgress:inProgressJournalIds.has(j.id)})).sort((a,b)=>(b.inProgress?1:0)-(a.inProgress?1:0)||compareJournals(a,b)).slice(0,20);page.innerHTML=heading('投稿总览','给每一篇作品一份清晰、从容的投稿记录。','',`<span class="submission-gap-note overview-idle-note">｜${idleNote}</span>`)+writingHeatmapMarkup(data.writingDrafts||[])+`<div class="stats-grid"><div class="stat-card"><div class="stat-label">累计投稿</div><button type="button" class="stat-value stat-link" data-stat-detail="submissions" title="查看累计投稿明细">${countSubmissionBlocks(data.submissions)}</button><div class="stat-note">投稿过的次数，同一批次算一次</div></div><div class="stat-card"><div class="stat-label">投稿中</div><button type="button" class="stat-value stat-link" data-stat-detail="pending" title="查看投稿中明细">${countManuscripts(pending)}</button><div class="stat-note">仍在等待回复的稿件</div></div><div class="stat-card accent"><div class="stat-label">已解冻</div><div class="stat-value">${countManuscripts(unlocked)}</div><div class="stat-note">可以考虑再次投稿</div></div><div class="stat-card"><div class="stat-label">已录用</div><div class="stat-value">${countManuscripts(accepted)}</div><div class="stat-note">值得记下的好消息</div></div></div>${submissionActivityCalendarMarkup(data.submissions)}<section class="recommendation-section"><div class="section-head"><div><h2>可以尝试的投稿机会</h2><p class="recommendation-intro">按尚未投过的刊物和未截止活动筛选；不预测录用概率。</p></div><button data-go="recommendations">全部建议 →</button></div>${recommendationMarkup(recommendationPreview(suggestions,3))}</section><div class="dashboard-columns"><section><div class="section-head"><h2>近期投稿</h2><button data-go="pending">查看全部 →</button></div><div class="submission-list">${active.length?active.map(s=>submissionCard(s,data,false)).join(''):empty('还没有投稿记录','添加第一条投稿，开始建立你的写作档案。','submission')}</div></section><section><div class="section-head"><h2>刊物/活动一览</h2><span class="mini-links"><button data-go="journals">刊物 →</button><button data-go="events">活动 →</button></span></div><div class="journal-mini-list">${journals.length?journals.map(j=>`<div class="journal-mini"><span class="journal-dot ${j.type==='event'?'event-dot':''} ${j.archived?'archived-dot':''}"></span><span class="journal-mini-name"><button type="button" class="journal-mini-link" data-profile-info="${j.id}">${profileDisplayNameMarkup(j)}</button>${j.inProgress?'<small class="journal-mini-active">投稿中</small>':''}${j.type==='event'?'<small class="journal-mini-type">活动</small>':''}${j.archived?'<small class="journal-mini-archived">已归档</small>':''}</span><span class="journal-mini-count">${j.count} 次 · ${j.accepted} 篇录用</span></div>`).join(''):`<div class="empty-inline">添加刊物或活动资料后显示在这里</div>`}</div></section></div>`;
 }else if(currentView==='recommendations'){page.innerHTML=heading('投稿建议','发现尚未尝试过的刊物或未截止活动，并一键创建投稿记录。')+`<p class="recommendation-note">建议依据：同一稿件从未投过该刊物或活动；已结束活动不再列入；已录用稿件单独显示在「已录用后的建议」。没有基于录用率的概率排序。</p><section class="recommendation-tier"><div class="section-head"><div><h2>一稿一投·优先选择</h2><p class="recommendation-intro">列出尚未在投的稿件所有符合条件、尚未投过的刊物和活动；每次选择一家投稿即可。</p></div></div>${recommendationMarkup(suggestions,'active','single')}</section><section class="recommendation-tier multi-submit-tier"><div class="section-head"><div><h2>一稿多投的建议</h2><p class="recommendation-intro">这里列出每篇稿件的其他可选投稿对象，可用于一稿多投。</p></div></div>${recommendationMarkup(multiSuggestions,'active','multi')}</section><details class="recommendation-tier accepted-recommendation-tier"><summary class="section-head accepted-recommendation-summary"><div><h2>已录用后的建议</h2><p class="recommendation-intro">为已经录用的稿件查找尚未投过、仍可投稿的刊物或活动。</p></div></summary>${recommendationMarkup(acceptedSuggestions,'active','accepted')}</details><details class="dismissed-recommendations"><summary>已取消的建议（${dismissedSuggestions.length}）</summary>${recommendationMarkup(dismissedSuggestions,'dismissed','dismissed')}</details>`;}else if(currentView==='history'){const historyData=makeHistoryViewData(data),rows=[...historyData.submissions].sort(compareSubmissionNewest);page.innerHTML=heading('投稿历史','汇总已解冻、退稿、撤稿，以及活动公布时间已到仍未录用的投稿记录。')+`<div class="stat-note history-note">${rows.length} 条历史记录 · 活动记录以公布时间作为结束时间</div><div id="record-table">${renderSubmissionTable(rows,historyData)}</div>`;}else if(['pending','unlocked','accepted'].includes(currentView)){const label=views[currentView],rows=data.submissions.filter(s=>(currentView==='unlocked'?isCurrentUnlocked(s,data):statusOf(s)===currentView.toUpperCase())&&(currentView!=='pending'||!isHistoryRecord(s,data))).sort((a,b)=>compareSubmissionNewest(a,b));page.innerHTML=heading(label,currentView==='pending'?'正在等待回音的稿件，解冻日期会自动计算。':currentView==='unlocked'?'已过解冻日期的投稿，可以重新安排下一站。':'把每一次录用与发表都珍藏起来。')+`<div class="list-toolbar"><input class="search-input" id="search-records" placeholder="搜索稿件或刊物…"><select class="filter-select" id="journal-filter"><option value="">所有刊物</option>${[...data.journals].sort(compareJournals).map(j=>`<option value="${j.id}">${j.type==='event'?'活动':'刊物'} · ${profileDisplayNameMarkup(j)}</option>`).join('')}</select>${currentView==='pending'?'<button type="button" class="mini-button" id="group-selected-batch">将所选投稿归为一批</button>':''}<span class="toolbar-spacer"></span><span class="stat-note">共 ${rows.length} 条记录</span></div><div id="record-table">${renderSubmissionTable(rows,data)}</div>`;
  }else if(currentView==='writing'){
@@ -259,7 +259,7 @@ if(!editingHistoryId&&(!previous||previous.journalId!==selectedJournal.value||pr
     if(!await showSubmissionWarning('曾经投稿过',`${details}。\n确认继续投稿吗？`,true))return;
   }
 }for(const manuscriptId of selectedManuscriptIds){const id=previous?.id||uid();await put(editingHistoryId?'submissionHistory':'submissions',{...(editingHistoryId?previous:{}),...(editingHistoryId?{manuscriptSnapshot:manuscriptId===previous?.manuscriptId?previous.manuscriptSnapshot:currentData.manuscripts.find(m=>m.id===manuscriptId),journalSnapshot:selectedJournal.value===previous?.journalId?previous.journalSnapshot:currentData.journals.find(j=>j.id===selectedJournal.value)}:{}),id,manuscriptId,journalId:selectedJournal.value,submittedAt,recordedAt:previous?.recordedAt||new Date().toISOString(),freezeDays,unlockedAt,targetType,submissionDeadlineSnapshot:targetType==='EVENT'?selectedJournal.dataset.deadline:'',eventDateTimeSnapshot:targetType==='EVENT'?selectedJournal.dataset.eventAt:'',method:f.elements.method.value,notes:f.elements.notes.value,manuscriptWordCountSnapshot:previous&&previous.submittedAt===submittedAt?(previous.manuscriptWordCountSnapshot??currentData.manuscripts.find(m=>m.id===manuscriptId)?.wordCount??''):(currentData.manuscripts.find(m=>m.id===manuscriptId)?.wordCount??''),manuscriptFinalAtSnapshot:previous&&previous.submittedAt===submittedAt?(previous.manuscriptFinalAtSnapshot??manuscriptFinalAtSubmission(currentData.manuscripts.find(m=>m.id===manuscriptId),submittedAt)):manuscriptFinalAtSubmission(currentData.manuscripts.find(m=>m.id===manuscriptId),submittedAt),status:previous?.status||'PENDING',restoredFromHistoryId:previous?.restoredFromHistoryId||'',restoredToUnlocked:Boolean(previous?.restoredToUnlocked),manuallyUnlockedAt:previous?.manuallyUnlockedAt||'',acceptedAt:previous?.acceptedAt||null,rejectedAt:previous?.rejectedAt||null,batchId});}editingHistoryId=null;$('#modal-backdrop').hidden=true;toast(selectedManuscriptIds.length>1?'同批投稿记录已保存':'投稿记录已保存');render();};$('#export-button').onclick=async()=>{const data=await dataset();const blob=new Blob([JSON.stringify({format:'manuscript-archive',version:1,exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`稿笺备份-${today()}.json`;a.click();URL.revokeObjectURL(a.href);toast('备份已导出');};$('#import-button').onclick=()=>$('#import-file').click();$('#import-file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(!payload||!Array.isArray(payload.manuscripts)||!Array.isArray(payload.journals)||!Array.isArray(payload.submissions))throw Error('格式不正确');if(!confirm('导入会用备份内容替换当前设备的全部数据。继续吗？'))return;await replaceLocalData(payload);await writeFileData(await dataset());toast('备份已导入并保存到所选文件夹');render();}catch(err){toast('无法导入备份，请检查文件格式和文件夹授权');}finally{e.target.value='';}};window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(views[v]){currentView=v;restoreJournalRouteState();render();}});}
-(async()=>{try{bindStorageControls();if(!window.ImwriterDesktop)db=await openSettingsDB();setup();bindTemporaryMemo();const v=location.hash.slice(1);if(views[v])currentView=v;restoreJournalRouteState();await bootStorage();}catch(e){console.error(e);showStorageError('无法读取本地数据，请重新选择数据文件夹后重试。');$('#storage-gate').hidden=false;}})();
+(async()=>{try{bindStorageControls();if(!window.ImwriterDesktop)db=await openSettingsDB();setup();bindTemporaryMemo();const v=location.hash.slice(1);if(views[v])currentView=v;restoreJournalRouteState();await bootStorage();setInterval(()=>checkReminders(),30000);window.addEventListener('focus',()=>checkReminders());}catch(e){console.error(e);showStorageError('无法读取本地数据，请重新选择数据文件夹后重试。');$('#storage-gate').hidden=false;}})();
 
 function bindSubmissionCalendar() {
   const trigger = $('#today-label');
@@ -1365,6 +1365,18 @@ function settingsPageMarkup(settings) {
       <button type="button" class="button button-quiet" id="desktop-notification-test">测试通知</button>
     </div>
     <p class="mail-test-status" id="desktop-notification-status" role="status" aria-live="polite"></p>
+  </section><section class="panel settings-panel reminder-settings-panel">
+    <h2>习惯提醒</h2><p class="panel-note">应用运行期间按设定天数重复提醒，消息显示距上次写作或投稿的累计天数。</p>
+    ${[['writing', '写作', 1, 30, 7], ['submission', '投稿', 15, 90, 30]].map(([key, label, min, max, fallback]) => {
+      const value = settings.reminders?.[key] || {};
+      const days = Math.min(max, Math.max(min, Number(value.days) || fallback));
+      return `<div class="reminder-setting">
+        <label class="notification-toggle"><input type="checkbox" data-reminder-enabled="${key}"${value.enabled ? ' checked' : ''}><span>长时间未${label}提醒</span></label>
+        <label class="reminder-range"><span>未${label} <strong data-reminder-value="${key}">${days}</strong> 天</span>
+          <input type="range" min="${min}" max="${max}" step="1" value="${days}" data-reminder-days="${key}" aria-label="未${label}提醒天数">
+          <small><span>${min} 天</span><span>${max} 天</span></small></label></div>`;
+    }).join('')}
+    <p class="mail-test-status" id="reminder-settings-status" role="status"></p>
   </section><section class="panel settings-panel">
     <h2>邮件通知配置</h2><p class="panel-note">填写发件邮箱的 SMTP 信息，发送一封测试邮件确认配置。</p>
     <form id="app-settings-form"><div class="form-grid">
@@ -1382,6 +1394,93 @@ function settingsPageMarkup(settings) {
 }
 
 let notificationPermissionRequested = false;
+
+const reminderStateCache = new Map();
+async function deliverReminder(title, body) {
+  if (dataStore.appSettings?.desktopNotifications) {
+    try {
+      if (window.ImwriterDesktop) { await window.ImwriterDesktop.showNotification(title, body); return; }
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification(title, { body }); return;
+      }
+    } catch {}
+  }
+  toast(title + ' · ' + body);
+}
+
+function checkReminders(data = dataStore) {
+  if (!storageReady) return;
+  const key = 'imwriter-reminders:' + (desktopDataFolder || directoryHandle?.name || 'default');
+  let state = reminderStateCache.get(key);
+  if (!state) {
+    try { state = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+    state ||= { unlocked: null, started: today(), writing: '', submission: '' };
+    reminderStateCache.set(key, state);
+  }
+  const unlocked = data.submissions.filter(record => isCurrentUnlocked(record, data));
+  const signature = record => [record.id, statusOf(record), record.manuallyUnlockedAt || record.rejectedAt || record.unlockedAt || ''].join('|');
+  const current = unlocked.map(signature);
+  if (Array.isArray(state.unlocked)) {
+    const added = unlocked.filter(record => !state.unlocked.includes(signature(record)));
+    if (added.length) {
+      const names = [...new Set(added.map(record => data.manuscripts.find(m => m.id === record.manuscriptId)?.title || '未命名稿件'))];
+      void deliverReminder('新增已解冻', names.join('、') + ` · ${added.length} 条记录`);
+    }
+  }
+  state.unlocked = current;
+  const writingDates = [...writingActivityByDay(data.writingDrafts || []).keys()].sort();
+  const submissionDates = [...(data.submissions || []), ...(data.submissionHistory || [])]
+    .map(record => String(record.submittedAt || '').slice(0, 10)).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
+  for (const [kind, label, dates, fallback, min, max] of [
+    ['writing', '写作', writingDates, 7, 1, 30],
+    ['submission', '投稿', submissionDates, 30, 15, 90]
+  ]) {
+    const setting = data.appSettings?.reminders?.[kind] || {};
+    if (!setting.enabled) { state[kind] = ''; continue; }
+    const threshold = Math.min(max, Math.max(min, Number(setting.days) || fallback));
+    const last = dates.at(-1) || state.started;
+    const elapsed = dayDiff(last, today());
+    const period = elapsed === null ? 0 : Math.floor(elapsed / threshold);
+    const reminderKey = last + '|' + threshold + '|' + period;
+    if (period >= 1 && state[kind] !== reminderKey) {
+      state[kind] = reminderKey;
+      void deliverReminder('今日提醒', `${authorName}，你已经 ${elapsed} 天没有${label}记录了。`);
+    }
+  }
+  try { localStorage.setItem(key, JSON.stringify(state)); } catch {}
+}
+
+function bindReminderSettings() {
+  const panel = $('.reminder-settings-panel');
+  if (!panel) return;
+  const status = $('#reminder-settings-status');
+  panel.querySelectorAll('[data-reminder-days]').forEach(input => {
+    input.oninput = () => { $(`[data-reminder-value="${input.dataset.reminderDays}"]`).textContent = input.value; };
+  });
+  let queue = Promise.resolve();
+  const save = () => {
+    const reminders = {};
+    panel.querySelectorAll('[data-reminder-days]').forEach(input => {
+      const key = input.dataset.reminderDays;
+      reminders[key] = { days: Number(input.value), enabled: panel.querySelector(`[data-reminder-enabled="${key}"]`).checked };
+    });
+    dataStore.appSettings = { ...dataStore.appSettings, reminders };
+    queue = queue.catch(() => {}).then(() => persistCurrentData()).then(() => {
+      status.textContent = '提醒设置已保存';
+      checkReminders();
+    }).catch(() => { status.textContent = '保存失败，请检查数据文件夹'; });
+  };
+  panel.querySelectorAll('[data-reminder-days], [data-reminder-enabled]').forEach(input => {
+    input.onchange = () => {
+      save();
+      if (input.dataset.reminderEnabled && input.checked) {
+        const kind = input.dataset.reminderEnabled;
+        const days = panel.querySelector(`[data-reminder-days="${kind}"]`).value;
+        void deliverReminder('测试消息', `${authorName}，你已经${days}天没${kind === 'writing' ? '写作' : '投稿'}了。`);
+      }
+    };
+  });
+}
 
 function bindDesktopNotifications() {
   const toggle = $('#desktop-notification-enabled');
@@ -1409,6 +1508,7 @@ function bindDesktopNotifications() {
       dataStore.appSettings = { ...dataStore.appSettings, desktopNotifications: enabled };
       await persistCurrentData();
       show(enabled ? '桌面通知已启用。' : '桌面通知已关闭。', 'success');
+      if (enabled) await deliverReminder('测试消息', `${authorName}，桌面通知已启用。`);
     } catch (error) {
       toggle.checked = false;
       show(error.message || '无法启用桌面通知。', 'error');
@@ -1517,6 +1617,7 @@ function bindWritingAndSettings(data) {
   $$('[data-writing-delete]').forEach(b=>b.onclick=()=>deleteWritingDraft(b.dataset.writingDelete));
   $$('[data-writing-timeline]').forEach(b=>b.onclick=()=>showWritingDraftTimeline(b.dataset.writingTimeline));
   bindDesktopNotifications();
+  bindReminderSettings();
   bindAiSettings();
   bindWordTemplatePanel();
   const form = $('#app-settings-form');

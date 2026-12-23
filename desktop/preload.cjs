@@ -6,6 +6,7 @@ contextBridge.exposeInMainWorld('ImwriterDesktop', Object.freeze({
   readMarkdown: file => ipcRenderer.invoke('markdown:read', file),
   saveWord: (name, bytes) => ipcRenderer.invoke('markdown:save-word', name, bytes),
   testNotification: () => ipcRenderer.invoke('notification:test'),
+  showNotification: (title, body) => ipcRenderer.invoke('notification:show', title, body),
   hasMailCredential: () => ipcRenderer.invoke('mail:has-credential'),
   saveMailCredential: password => ipcRenderer.invoke('mail:save-credential', password),
   testMail: (config, password) => ipcRenderer.invoke('mail:test', config, password),

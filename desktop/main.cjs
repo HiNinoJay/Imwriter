@@ -97,6 +97,14 @@ ipcMain.handle('notification:test', () => {
   notification.show();
 });
 
+ipcMain.handle('notification:show', (_event, title, body) => {
+  if (!Notification.isSupported()) throw new Error('当前系统不支持桌面通知。');
+  new Notification({
+    title: String(title || 'Imwriter').slice(0, 100),
+    body: String(body || '').slice(0, 500)
+  }).show();
+});
+
 async function readMarkdownFile(file) {
   if (typeof file !== 'string' || !/\.(md|markdown)$/i.test(file)) throw new Error('请选择 Markdown 文件。');
   return { name: path.basename(file), path: file, text: await fs.readFile(file, 'utf8') };
