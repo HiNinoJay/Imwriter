@@ -455,11 +455,25 @@ button.writing-day:hover{outline:2px solid #444941;outline-offset:1px}
 #word-preview-save:disabled{opacity:.5;cursor:not-allowed}
 
 .settings-layout{container-type:inline-size}
-.settings-sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:22px}
-.settings-group{display:grid;align-content:start;gap:12px;min-width:0}
+.settings-sections{columns:2;column-gap:22px}
+.settings-group{display:grid;align-content:start;gap:12px;min-width:0;break-inside:avoid;margin:0 0 22px}
 .settings-group-heading{padding:0 2px 3px}
 .settings-group-heading span{font:10px var(--sans);letter-spacing:1.5px;color:var(--muted)}
 .settings-group-heading h2{font:500 21px var(--serif);margin:3px 0 0}
 .settings-sections .settings-panel{max-width:none;margin:0;min-width:0}
 .settings-sections .word-template-item{flex-wrap:wrap}
-@container (max-width:760px){.settings-sections{grid-template-columns:minmax(0,1fr)}}
+@container (max-width:760px){.settings-sections{columns:1}}
+
+.manuscript-ai-modal{width:min(650px,100%)}
+.manuscript-ai-modal .field textarea{min-height:190px;line-height:1.65}
+.ai-provider-list{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.ai-provider-list button:disabled{opacity:.5;cursor:wait}
+.ai-ask-button{color:var(--blue,#4277a2)}
+.ai-preset-field{margin:12px 0}
+#ai-preset-list{display:grid;gap:12px;margin:12px 0}
+.ai-preset-row{display:grid;gap:8px;padding:12px;border:1px solid var(--line);border-radius:6px}
+.ai-preset-row>button{justify-self:start}
+.ai-preset-row button:disabled{opacity:.4;cursor:default}
+.journal-mail-copy{justify-self:start;margin-top:6px}
+.field>.journal-mail-copy{align-self:flex-start}
+.profile-info-notes .journal-mail-text{white-space:pre-wrap;overflow-wrap:anywhere}
