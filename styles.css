@@ -453,3 +453,13 @@ button.writing-day:hover{outline:2px solid #444941;outline-offset:1px}
 .word-preview-scroll .imwriter-word-wrapper{align-items:center;padding:16px!important;background:transparent!important}
 .word-preview-scroll .imwriter-word-wrapper>section.imwriter-word{box-shadow:0 2px 12px #302c2630}
 #word-preview-save:disabled{opacity:.5;cursor:not-allowed}
+
+.settings-layout{container-type:inline-size}
+.settings-sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:22px}
+.settings-group{display:grid;align-content:start;gap:12px;min-width:0}
+.settings-group-heading{padding:0 2px 3px}
+.settings-group-heading span{font:10px var(--sans);letter-spacing:1.5px;color:var(--muted)}
+.settings-group-heading h2{font:500 21px var(--serif);margin:3px 0 0}
+.settings-sections .settings-panel{max-width:none;margin:0;min-width:0}
+.settings-sections .word-template-item{flex-wrap:wrap}
+@container (max-width:760px){.settings-sections{grid-template-columns:minmax(0,1fr)}}

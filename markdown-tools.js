@@ -42,7 +42,7 @@ const ImwriterMarkdown = (() => {
     return result.join('\n');
   }
 
-  function countWords(source) {
+  function wordCountDetails(source) {
     let text = '';
     const collect = tokens => {
       for (const token of tokens || []) {
@@ -53,7 +53,14 @@ const ImwriterMarkdown = (() => {
       }
     };
     collect(parser.parse(prepareMarkdown(source), {}));
-    return Array.from(text.replace(/\s/gu, '')).length;
+    const characters = Array.from(text.replace(/[\s\p{Cf}\p{M}]/gu, ''));
+    const punctuation = characters.filter(character => /\p{P}/u.test(character)).length;
+    const symbols = characters.filter(character => /\p{S}/u.test(character)).length;
+    return { count: characters.length - symbols, punctuation, symbols, total: characters.length };
+  }
+
+  function countWords(source) {
+    return wordCountDetails(source).count;
   }
 
   const fontSizes = [
@@ -160,5 +167,79 @@ const ImwriterMarkdown = (() => {
     return Packer.toBlob(document);
   }
 
-  return { countWords, wordBlob, defaultTemplate, fontSizes };
+  function pdfDefinition(source, template = defaultTemplate(), documentTitle = '') {
+    const style = { ...defaultTemplate(), ...template };
+    const tokens = parser.parse(prepareMarkdown(source), {});
+    const content = [];
+    const firstHeadingIsTitle = tokens[0]?.type === 'heading_open' && tokens[0]?.tag === 'h1';
+    const lineHeight = style.lineSpacing;
+    const addAuthor = () => {
+      if (String(style.authorName || '').trim()) content.push({
+        text: style.authorName, fontSize: style.bodySize, alignment: 'center', lineHeight, margin: [0, 0, 0, 6]
+      });
+    };
+    if (!firstHeadingIsTitle) {
+      if (documentTitle) content.push({
+        text: documentTitle, fontSize: style.titleSize, bold: style.titleBold,
+        alignment: style.titleAlign, lineHeight, margin: [0, 0, 0, 6]
+      });
+      addAuthor();
+    }
+    function inline(tokens) {
+      const parts = [];
+      let bold = 0, italic = 0, strike = 0;
+      for (const token of tokens || []) {
+        if (token.type === 'strong_open') bold++;
+        else if (token.type === 'strong_close') bold--;
+        else if (token.type === 'em_open') italic++;
+        else if (token.type === 'em_close') italic--;
+        else if (token.type === 's_open') strike++;
+        else if (token.type === 's_close') strike--;
+        else if (token.type === 'softbreak' || token.type === 'hardbreak') parts.push({ text: '\n' });
+        else if (['text', 'code_inline', 'image', 'html_inline'].includes(token.type)) {
+          const text = token.type === 'html_inline' ? htmlText(token.content) : token.content;
+          if (text) parts.push({ text, ...(bold ? { bold: true } : {}), ...(italic ? { italics: true } : {}), ...(strike ? { decoration: 'lineThrough' } : {}) });
+        }
+      }
+      if (parts.length) parts[0].text = parts[0].text.replace(/^[\s\u200B\uFEFF]+/u, '');
+      return parts;
+    }
+    let heading = 0, quote = 0, prefix = '', titleUsed = false;
+    const lists = [];
+    for (const token of tokens) {
+      if (token.type === 'heading_open') heading = Number(token.tag.slice(1)) || 1;
+      else if (token.type === 'heading_close') heading = 0;
+      else if (token.type === 'blockquote_open') quote++;
+      else if (token.type === 'blockquote_close') quote = Math.max(0, quote - 1);
+      else if (token.type === 'bullet_list_open') lists.push({ ordered: false });
+      else if (token.type === 'ordered_list_open') lists.push({ ordered: true, next: Number(token.attrGet('start')) || 1 });
+      else if (token.type === 'bullet_list_close' || token.type === 'ordered_list_close') lists.pop();
+      else if (token.type === 'list_item_open' && lists.length) {
+        const list = lists[lists.length - 1];
+        prefix = list.ordered ? `${list.next++}. ` : '• ';
+      } else if (token.type === 'inline') {
+        const isTitle = firstHeadingIsTitle && !titleUsed && heading === 1;
+        const parts = inline(token.children);
+        if (prefix) parts.unshift({ text: prefix });
+        content.push({
+          text: parts, fontSize: isTitle ? style.titleSize : style.bodySize,
+          bold: isTitle ? style.titleBold : Boolean(heading), alignment: isTitle ? style.titleAlign : 'left',
+          ...(!heading && !quote && !lists.length && style.firstLine > 0
+            ? { leadingIndent: Number(style.firstLine) * Number(style.bodySize) } : {}),
+          lineHeight, margin: [isTitle ? 0 : (quote + lists.length) * 18, 0, 0, 6]
+        });
+        if (isTitle) { titleUsed = true; addAuthor(); }
+        prefix = '';
+      } else if (['fence', 'code_block', 'html_block'].includes(token.type)) {
+        const value = token.type === 'html_block' ? htmlText(token.content) : token.content;
+        content.push({ text: value.trimEnd(), fontSize: style.bodySize, lineHeight, margin: [0, 0, 0, 6] });
+      }
+    }
+    if (String(style.endingInfo || '').trim()) content.push({
+      text: String(style.endingInfo).trim(), fontSize: style.bodySize, lineHeight, margin: [0, 12, 0, 0]
+    });
+    return { pageSize: 'A4', pageMargins: [72, 72, 72, 72], defaultStyle: { font: 'NotoSerifSC', fontSize: style.bodySize }, content };
+  }
+
+  return { countWords, wordCountDetails, wordBlob, pdfDefinition, defaultTemplate, fontSizes };
 })();

@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('ImwriterDesktop', Object.freeze({
+  openPdf: bytes => ipcRenderer.invoke('pdf:open', bytes),
   chooseMarkdown: () => ipcRenderer.invoke('markdown:choose'),
   readMarkdown: file => ipcRenderer.invoke('markdown:read', file),
   saveWord: (name, bytes) => ipcRenderer.invoke('markdown:save-word', name, bytes),

@@ -1198,7 +1198,9 @@ function bindWordTemplateEditor() {
 
 function settingsPageMarkup(settings) {
   const mail = settings.mail || {};
-  return heading('其他配置', '保存系统的个人配置。') + `<section class="panel settings-panel desktop-notification-panel">
+  return heading('其他配置', '保存系统的个人配置。') + `<div class="settings-layout"><div class="settings-sections">
+    <section class="settings-group"><div class="settings-group-heading"><span>NOTIFICATIONS</span><h2>通知</h2></div>
+    <section class="panel settings-panel desktop-notification-panel">
     <h2>桌面通知</h2><p class="panel-note">使用系统通知显示消息，位置和展示方式由操作系统决定。</p>
     <div class="notification-settings-row">
       <label class="notification-toggle"><input type="checkbox" id="desktop-notification-enabled"${settings.desktopNotifications ? ' checked' : ''}><span>启用桌面通知</span></label>
@@ -1217,7 +1219,10 @@ function settingsPageMarkup(settings) {
       <label class="field full"><span>配置备注</span><textarea name="notes" rows="3" placeholder="可选">${esc(settings.notes || '')}</textarea></label>
     </div><p class="mail-test-status" id="mail-test-status" role="status" aria-live="polite"></p>
     <div class="modal-actions"><button type="button" class="button button-quiet" id="mail-test">发送测试邮件</button><button type="submit" class="button button-primary">保存配置</button></div></form>
-  </section>` + wordTemplatesMarkup(settings);
+  </section></section>
+    <section class="settings-group"><div class="settings-group-heading"><span>WORD</span><h2>Word</h2></div>
+    ` + wordTemplatesMarkup(settings) + `</section>
+  </div></div>`;
 }
 
 let notificationPermissionRequested = false;
@@ -1518,13 +1523,15 @@ async function previewMarkdownFile(id, store = 'writingDrafts') {
 }
 
 function showMarkdownPreview(draft, file, store = 'writingDrafts') {
-  const count = ImwriterMarkdown.countWords(file.text);
+  const details = ImwriterMarkdown.wordCountDetails(file.text);
+  const count = details.count;
   markdownPreview = { id: draft.id, store, title: draft.title, name: file.name, text: file.text, count };
   $('#markdown-preview-content').innerHTML = `<div class="markdown-preview-info">
     <p>关联文件 <strong>${esc(file.name)}</strong></p>
     <div class="markdown-count"><span>识别字数</span><strong>${count.toLocaleString('zh-CN')} 字</strong></div>
     <p>稿件当前字数 <strong>${formatManuscriptWordCount(draft.wordCount)}</strong></p>
-    <small>已忽略空白、Markdown 格式标记和开头的 YAML 元数据。标点计入字数。</small>
+    <p>含标点和符号的字符数 <strong>${details.total.toLocaleString('zh-CN')}</strong> · 标点 <strong>${details.punctuation.toLocaleString('zh-CN')}</strong> · 符号 <strong>${details.symbols.toLocaleString('zh-CN')}</strong></p>
+    <small>更新字数时计入标点，排除空白和其他符号。统计包含 Markdown 标题及正文，模板额外添加的作者和末尾信息不计入。英文按字母逐个计数。</small>
     ${store === 'manuscripts' ? '<small>更新字数会将最新定稿时间设为今天，并记录到定稿时间轴。</small>' : ''}
   </div>`;
   const templates = getWordTemplates(dataStore.appSettings);
@@ -1559,7 +1566,103 @@ async function saveMarkdownWord(preview, blob) {
   return 'Word 文件已交给浏览器下载。';
 }
 
+let pdfMakeLoading = null;
+let pdfFontsLoading = null;
+
+function loadPdfMake() {
+  if (!pdfMakeLoading) pdfMakeLoading = new Promise((resolve, reject) => {
+    if (window.pdfMake) { resolve(window.pdfMake); return; }
+    const script = document.createElement('script');
+    script.src = 'assets/vendor/pdfmake.js';
+    script.onload = () => window.pdfMake ? resolve(window.pdfMake) : reject(new Error('PDF 组件加载失败。'));
+    script.onerror = () => reject(new Error('PDF 组件加载失败。'));
+    document.head.append(script);
+  }).catch(error => { pdfMakeLoading = null; throw error; });
+  return pdfMakeLoading;
+}
+
+function loadPdfFonts() {
+  if (!pdfFontsLoading) pdfFontsLoading = new Promise((resolve, reject) => {
+    if (window.ImwriterPdfFonts) { resolve(window.ImwriterPdfFonts); return; }
+    const script = document.createElement('script');
+    script.src = 'assets/vendor/noto-serif-sc-vfs.js';
+    script.onload = () => window.ImwriterPdfFonts
+      ? resolve(window.ImwriterPdfFonts)
+      : reject(new Error('PDF 中文字体加载失败。'));
+    script.onerror = () => reject(new Error('PDF 中文字体文件无法加载，请刷新页面。'));
+    document.head.append(script);
+  }).catch(error => { pdfFontsLoading = null; throw error; });
+  return pdfFontsLoading;
+}
+
+async function makeMarkdownPdf(preview) {
+  const templates = getWordTemplates(dataStore.appSettings);
+  const template = templates.find(item => item.id === $('#markdown-word-template').value) || templates[0];
+  const [pdfMake, vfs] = await Promise.all([loadPdfMake(), loadPdfFonts()]);
+  const fonts = { NotoSerifSC: {
+    normal: 'NotoSerifSC-Regular.ttf', bold: 'NotoSerifSC-Bold.ttf',
+    italics: 'NotoSerifSC-Regular.ttf', bolditalics: 'NotoSerifSC-Bold.ttf'
+  } };
+  const definition = ImwriterMarkdown.pdfDefinition(preview.text, template, preview.title);
+  return new Promise((resolve, reject) => {
+    try { pdfMake.createPdf(definition, undefined, fonts, vfs).getBlob(resolve); }
+    catch (error) { reject(error); }
+  });
+}
+
+function bindPdfPreview() {
+  const button = $('#markdown-pdf-preview');
+  const note = $('#markdown-preview-status');
+  button.onclick = async () => {
+    const preview = markdownPreview;
+    if (!preview) return;
+    let tab = null;
+    let tabDocument = null;
+    if (!window.ImwriterDesktop) {
+      tab = window.open('about:blank', '_blank');
+      if (!tab) { note.textContent = '请允许浏览器打开新标签页。'; note.dataset.kind = 'error'; return; }
+      try {
+        tabDocument = tab.document;
+        tabDocument.title = 'PDF 预览';
+        tabDocument.body.textContent = '正在生成 PDF，请稍候…';
+        tab.opener = null;
+      } catch (error) {
+        note.textContent = '无法访问新标签页，请检查浏览器设置。';
+        note.dataset.kind = 'error';
+        return;
+      }
+    }
+    button.disabled = true;
+    note.textContent = '正在生成 PDF，首次加载中文字体可能需要一些时间…';
+    note.dataset.kind = 'pending';
+    try {
+      const blob = await makeMarkdownPdf(preview);
+      if (window.ImwriterDesktop) await window.ImwriterDesktop.openPdf(new Uint8Array(await blob.arrayBuffer()));
+      else if (tab && !tab.closed && tabDocument) {
+        const url = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+        const frame = tabDocument.createElement('iframe');
+        frame.title = 'PDF 预览';
+        frame.src = url;
+        frame.style.cssText = 'display:block;width:100%;height:100vh;border:0';
+        tabDocument.body.style.cssText = 'margin:0;overflow:hidden';
+        tabDocument.body.replaceChildren(frame);
+        setTimeout(() => URL.revokeObjectURL(url), 60 * 60 * 1000);
+      }
+      note.textContent = 'PDF 已打开。';
+      note.dataset.kind = 'success';
+    } catch (error) {
+      const message = error.message || '打开 PDF 失败。';
+      note.textContent = message;
+      note.dataset.kind = 'error';
+      if (tab && !tab.closed && tabDocument) {
+        try { tabDocument.body.textContent = 'PDF 生成失败：' + message; } catch {}
+      }
+    } finally { button.disabled = false; }
+  };
+}
+
 function bindWordPreview() {
+  bindPdfPreview();
   const backdrop = $('#word-preview-backdrop');
   const content = $('#word-preview-content');
   const styles = $('#word-preview-styles');

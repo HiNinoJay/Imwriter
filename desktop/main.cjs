@@ -120,6 +120,28 @@ ipcMain.handle('markdown:save-word', async (event, name, bytes) => {
   return true;
 });
 
+ipcMain.handle('pdf:open', async (_event, bytes) => {
+  if (!(bytes instanceof Uint8Array) || bytes.byteLength > 100 * 1024 * 1024 ||
+      Buffer.from(bytes.subarray(0, 5)).toString() !== '%PDF-') throw new Error('PDF 文件格式不正确。');
+  const http = require('node:http');
+  const { randomUUID } = require('node:crypto');
+  const route = '/' + randomUUID() + '.pdf';
+  const pdf = Buffer.from(bytes);
+  const server = http.createServer((request, response) => {
+    if (request.url !== route || !['GET', 'HEAD'].includes(request.method)) { response.writeHead(404).end(); return; }
+    response.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Length': pdf.length, 'Content-Disposition': 'inline', 'Cache-Control': 'no-store' });
+    response.end(request.method === 'HEAD' ? undefined : pdf);
+  });
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', resolve);
+  });
+  const timeout = setTimeout(() => server.close(), 15 * 60 * 1000);
+  timeout.unref();
+  try { await shell.openExternal('http://127.0.0.1:' + server.address().port + route); }
+  catch (error) { clearTimeout(timeout); server.close(); throw error; }
+});
+
 function createWindow() {
   const window = new BrowserWindow({
     width: 1280,
