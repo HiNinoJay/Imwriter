@@ -1871,7 +1871,7 @@ function checkReminders(data = dataStore) {
     const last = dates.at(-1);
     const elapsed = reminderIdleDays(kind, data);
     const period = elapsed === null ? (kind === 'writing' ? 1 : 0) : Math.floor(elapsed / threshold);
-    const reminderKey = (last || 'none') + '|' + threshold + '|' + period;
+    const reminderKey = (last || 'none') + '|' + threshold + '|' + period + '|' + normalizeNotificationTime(data.appSettings?.notificationTime);
     if (period >= 1 && state[kind] !== reminderKey) {
       state[kind] = reminderKey;
       void deliverReminder('今日提醒', `${authorName}，${reminderIdleNote(kind, data)}。`);
