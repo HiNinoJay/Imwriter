@@ -35,8 +35,8 @@ async function dataset(){syncSubmissionHistory();const{manuscripts,journals,subm
 function validateData(data){return data&&Array.isArray(data.manuscripts)&&Array.isArray(data.journals)&&Array.isArray(data.submissions);}
 function replaceLocalData(data){dataStore={manuscripts:cloneData(data.manuscripts),journals:cloneData(data.journals),submissions:cloneData(data.submissions),submissionHistory:cloneData(Array.isArray(data.submissionHistory)?data.submissionHistory:[]),historyExcludedIds:cloneData(Array.isArray(data.historyExcludedIds)?data.historyExcludedIds:[]),appSettings:cloneData(data.appSettings&&typeof data.appSettings==='object'?data.appSettings:{}),writingDrafts:cloneData(Array.isArray(data.writingDrafts)?data.writingDrafts:data.manuscripts.filter(m=>m.writing!==false&&!m.discarded))};historyNeedsSave=!Array.isArray(data.writingDrafts);temporaryMemo=normalizeTemporaryMemo(data.temporaryMemo);authorName=String(data.authorName||'作者');authorMottos=Array.isArray(data.authorMottos)?data.authorMottos.map(item=>String(item||'').trim()).filter(Boolean):[...defaultAuthorMottos];authorMottoIndex=0;acceptedJournalIds=new Set(dataStore.submissions.filter(item=>statusOf(item)==='ACCEPTED').map(item=>item.journalId));renderAuthorMotto();}
 async function importFileData(handle){let fileHandle,legacy=false;try{fileHandle=await handle.getFileHandle('imwriter-data.json');}catch(error){if(error.name!=='NotFoundError')throw error;try{fileHandle=await handle.getFileHandle('iamwriter-data.json');legacy=true;}catch(legacyError){if(legacyError.name!=='NotFoundError')throw legacyError;throw error;}}const parsed=JSON.parse(await(await fileHandle.getFile()).text());if(!validateData(parsed))throw new Error('数据文件格式不正确');const needsMemoMigration=shouldMigrateLegacyMemo(parsed);replaceLocalData(needsMemoMigration?{...parsed,temporaryMemo:readLegacyTemporaryMemo()}:parsed);if(legacy||needsMemoMigration){await writeFileData(await dataset());if(needsMemoMigration)clearLegacyTemporaryMemo();}}
-async function connectFolder(handle){storageReady=false;directoryHandle=handle;await setSetting('directoryHandle',handle);replaceLocalData({manuscripts:[],journals:[],submissions:[]});try{await importFileData(handle);}catch(error){if(error.name==='NotFoundError'){temporaryMemo=readLegacyTemporaryMemo();await writeFileData(await dataset());clearLegacyTemporaryMemo();}else throw error;}storageReady=true;$('#storage-gate').hidden=true;$('#choose-folder').textContent='重新选择存储文件夹';$('#choose-another-folder').hidden=false;await render();}
-async function connectDesktopFolder(folder){storageReady=false;desktopDataFolder=folder;replaceLocalData({manuscripts:[],journals:[],submissions:[]});const contents=await window.ImwriterDesktop.readData();if(contents===null){temporaryMemo=readLegacyTemporaryMemo();await writeFileData(await dataset());clearLegacyTemporaryMemo();}else{const parsed=JSON.parse(contents);if(!validateData(parsed))throw new Error('数据文件格式不正确');const needsMemoMigration=shouldMigrateLegacyMemo(parsed);replaceLocalData(needsMemoMigration?{...parsed,temporaryMemo:readLegacyTemporaryMemo()}:parsed);if(needsMemoMigration){await writeFileData(await dataset());clearLegacyTemporaryMemo();}}storageReady=true;$('#storage-gate').hidden=true;await render();}
+async function connectFolder(handle){storageReady=false;directoryHandle=handle;await setSetting('directoryHandle',handle);replaceLocalData({manuscripts:[],journals:[],submissions:[]});try{await importFileData(handle);}catch(error){if(error.name==='NotFoundError'){temporaryMemo=readLegacyTemporaryMemo();await writeFileData(await dataset());clearLegacyTemporaryMemo();}else throw error;}storageReady=true;$('#storage-gate').hidden=true;$('#choose-folder').textContent='重新选择存储文件夹';$('#choose-another-folder').hidden=false;applyLaunchScreenPreference();await render();}
+async function connectDesktopFolder(folder){storageReady=false;desktopDataFolder=folder;replaceLocalData({manuscripts:[],journals:[],submissions:[]});const contents=await window.ImwriterDesktop.readData();if(contents===null){temporaryMemo=readLegacyTemporaryMemo();await writeFileData(await dataset());clearLegacyTemporaryMemo();}else{const parsed=JSON.parse(contents);if(!validateData(parsed))throw new Error('数据文件格式不正确');const needsMemoMigration=shouldMigrateLegacyMemo(parsed);replaceLocalData(needsMemoMigration?{...parsed,temporaryMemo:readLegacyTemporaryMemo()}:parsed);if(needsMemoMigration){await writeFileData(await dataset());clearLegacyTemporaryMemo();}}storageReady=true;$('#storage-gate').hidden=true;applyLaunchScreenPreference();await render();}
 async function bootStorage(){if(window.ImwriterDesktop){desktopDataFolder=await window.ImwriterDesktop.getFolder();if(!desktopDataFolder){$('#choose-folder').textContent='选择文件夹以继续';$('#choose-another-folder').hidden=true;$('#storage-gate').hidden=false;return;}$('#choose-folder').textContent='重新连接已选文件夹';$('#choose-another-folder').hidden=false;await connectDesktopFolder(desktopDataFolder);return;}if(!('showDirectoryPicker'in window)){showStorageError('当前浏览器不支持网页直接读写文件夹。请使用新版 Chrome 或 Edge，并通过 localhost 或 HTTPS 打开。');return;}directoryHandle=await getSetting('directoryHandle');if(directoryHandle){try{let permission=await directoryHandle.queryPermission({mode:'readwrite'});if(permission!=='granted')permission=await directoryHandle.requestPermission({mode:'readwrite'});if(permission==='granted'){await connectFolder(directoryHandle);return;}}catch(error){console.warn('Could not reconnect the selected folder',error);}}$('#choose-folder').textContent=directoryHandle?'重新连接已选文件夹':'选择文件夹并继续';$('#choose-another-folder').hidden=!directoryHandle;$('#storage-gate').hidden=false;}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300);}
 const views={writing:'稿件ing',settings:'其他配置',overview:'总览',recommendations:'投稿建议',pending:'投稿中',unlocked:'已解冻',accepted:'已录用',history:'投稿历史',manuscripts:'我的稿件',journals:'刊物资料',events:'活动资料',statistics:'数据统计'};
@@ -457,6 +457,20 @@ function drawLaunchKeys() {
   holder.append(space);
 }
 
+function launchScreenEnabled(settings = dataStore.appSettings) {
+  return settings?.launchScreen !== false;
+}
+function applyLaunchScreenPreference() {
+  if (!storageReady || launchScreenEnabled()) return;
+  const screen = $('#launch-screen');
+  const shell = $('.app-shell');
+  if (screen) {
+    screen.hidden = true;
+    screen.classList.remove('launch-leaving', 'launch-returning');
+    screen.style.transform = '';
+  }
+  if (shell) shell.inert = false;
+}
 function bindLaunchScreen() {
   const screen = $('#launch-screen');
   const shell = $('.app-shell');
@@ -1705,14 +1719,15 @@ function bindWordTemplateEditor() {
 }
 
 function writingActivityDates(data = dataStore) {
-  return [...new Set([
-    ...writingActivityByDay(data.writingDrafts || []).keys(),
-    ...writingActivityByDay(data.manuscripts || []).keys()
-  ])].sort();
+  return [...writingActivityByDay(data.writingDrafts || []).keys()].sort();
+}
+function submissionActivityDates(data = dataStore) {
+  return [...new Set((data.submissions || [])
+    .map(record => String(record.submittedAt || '').slice(0, 10))
+    .filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)))].sort();
 }
 function reminderIdleDays(kind, data = dataStore) {
-  if (kind !== 'writing') return daysSinceLastSubmission(data.submissions || []);
-  const last = writingActivityDates(data).at(-1);
+  const last = (kind === 'writing' ? writingActivityDates(data) : submissionActivityDates(data)).at(-1);
   return last ? dayDiff(last, today()) : null;
 }
 function reminderIdleNote(kind, data = dataStore) {
@@ -1725,6 +1740,12 @@ function reminderIdleNote(kind, data = dataStore) {
 function settingsPageMarkup(settings, data = dataStore) {
   const mail = settings.mail || {};
   return heading('其他配置', '保存系统的个人配置。') + `<div class="settings-layout"><div class="settings-sections">
+    <section class="settings-group"><div class="settings-group-heading"><span>HOME</span><h2>首页</h2></div>
+    <section class="panel settings-panel launch-screen-settings-panel">
+    <h2>启动首页</h2><p class="panel-note">打开应用时先显示打字机首页，向上滑动或按回车后进入总览。</p>
+    <label class="notification-toggle"><input type="checkbox" id="launch-screen-enabled"${launchScreenEnabled(settings) ? ' checked' : ''}><span>启动时显示首页</span></label>
+    <p class="mail-test-status" id="launch-screen-status" role="status" aria-live="polite"></p>
+  </section></section>
     <section class="settings-group"><div class="settings-group-heading"><span>WORD</span><h2>Word</h2></div>
     ` + wordTemplatesMarkup(settings) + `</section>
     <section class="settings-group"><div class="settings-group-heading"><span>AI</span><h2>AI</h2></div>
@@ -1834,8 +1855,7 @@ function checkReminders(data = dataStore) {
   }
   if (due) state.unlocked = current;
   const writingDates = writingActivityDates(data);
-  const submissionDates = (data.submissions || [])
-    .map(record => String(record.submittedAt || record.recordedAt || '').slice(0, 10)).filter(date => /^\d{4}-\d{2}-\d{2}$/.test(date)).sort();
+  const submissionDates = submissionActivityDates(data);
   for (const [kind, label, dates, fallback, min, max] of [
     ['writing', '写作', writingDates, 7, 1, 30],
     ['submission', '投稿', submissionDates, 30, 15, 90]
@@ -1892,6 +1912,26 @@ function bindReminderSettings() {
   });
 }
 
+function bindLaunchScreenSettings() {
+  const toggle = $('#launch-screen-enabled');
+  if (!toggle) return;
+  const status = $('#launch-screen-status');
+  toggle.onchange = async () => {
+    const enabled = toggle.checked;
+    toggle.disabled = true;
+    dataStore.appSettings = { ...dataStore.appSettings, launchScreen: enabled };
+    try {
+      await persistCurrentData();
+      if (status) status.textContent = enabled ? '下次启动会显示首页。' : '下次启动会直接进入应用。';
+    } catch {
+      toggle.checked = !enabled;
+      dataStore.appSettings = { ...dataStore.appSettings, launchScreen: !enabled };
+      if (status) status.textContent = '保存失败，请检查数据文件夹';
+    } finally {
+      toggle.disabled = false;
+    }
+  };
+}
 function bindDesktopNotifications() {
   const toggle = $('#desktop-notification-enabled');
   if (!toggle) return;
@@ -2027,6 +2067,7 @@ function bindWritingAndSettings(data) {
   $$('[data-writing-delete]').forEach(b=>b.onclick=()=>deleteWritingDraft(b.dataset.writingDelete));
   $$('[data-writing-timeline]').forEach(b=>b.onclick=()=>showWritingDraftTimeline(b.dataset.writingTimeline));
   bindDesktopNotifications();
+  bindLaunchScreenSettings();
   bindReminderSettings();
   bindAiSettings();
   bindWordTemplatePanel();
