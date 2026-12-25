@@ -477,7 +477,11 @@ button.writing-day:hover{outline:2px solid #444941;outline-offset:1px}
 .journal-mail-copy{justify-self:start;margin-top:6px}
 .field>.journal-mail-copy{align-self:flex-start}
 .profile-info-notes .journal-mail-text{white-space:pre-wrap;overflow-wrap:anywhere}
+.notification-time-field{display:grid;gap:7px;margin:16px 0 4px;font:13px var(--sans);color:var(--ink)}
+.notification-time-field input{width:min(180px,100%);border:1px solid #e6e1d7;background:#fffefa;border-radius:4px;padding:10px 11px;font:12px var(--sans);color:#45463f}
+.notification-time-field small{color:var(--muted);font-size:11px;line-height:1.6}
 .reminder-setting{display:grid;gap:9px;padding:14px 0;border-bottom:1px solid var(--line)}
+.reminder-idle-note{color:var(--muted);font:11px/1.5 var(--sans)}
 .reminder-range{display:grid;gap:5px;font:13px var(--sans);color:var(--muted)}
 .reminder-range strong{color:var(--ink)}
 .reminder-range input{width:100%;accent-color:#397bb6;cursor:pointer}
